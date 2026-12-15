@@ -488,6 +488,10 @@ body {
   z-index: 2;
 }
 
+.hero-main {
+    grid-template-columns: 1fr;
+  }
+
 .hero-copy {
   padding: 36px 32px 32px;
 }
@@ -560,7 +564,6 @@ body {
   border-left: var(--border-width) solid var(--border);
   display: flex;
   flex-direction: column;
-  justify-content: center;
 }
 
 .reading-heading {
@@ -1520,15 +1523,61 @@ body {
   color: var(--text-muted);
 }
 
-/* UTILITY & SPIN */
+/* HUMAN-FRIENDLY AIR QUALITY GUIDANCE */
+.category-good { --category-color: #1B7F52; --category-soft: #E7F5EC; }
+.category-moderate { --category-color: #A66B09; --category-soft: #FFF4D6; }
+.category-poor { --category-color: #C66A13; --category-soft: #FFF0DF; }
+.category-unhealthy { --category-color: #B83438; --category-soft: #FCE8E8; }
+.category-very-unhealthy { --category-color: #7D2F78; --category-soft: #F6E7F5; }
+.category-severe { --category-color: #74202B; --category-soft: #F5DDE1; }
+.category-unavailable { --category-color: #64788C; --category-soft: #EDF2F6; }
 
-.spin {
-  animation: spin 1s linear infinite;
+.today-air-summary {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(180px, 1.15fr) minmax(220px, 1.5fr);
+  gap: 16px;
+  margin: 20px 0 0;
+  padding: 22px;
+  background: var(--category-soft, var(--white));
+  border: 1.5px solid var(--navy);
+  box-shadow: 3px 3px 0 var(--navy);
 }
 
-@keyframes spin {
-  100% { transform: rotate(360deg); }
+.today-air-heading { grid-column: 1 / -1; }
+.today-air-heading h2 { font-size: clamp(22px, 3vw, 32px); color: var(--navy); }
+.today-air-status, .today-air-details, .today-air-action { border-left: 4px solid var(--category-color, var(--navy)); padding-left: 14px; }
+.today-air-status strong, .today-air-details strong, .today-air-action strong { display: block; color: var(--navy); }
+.today-air-status strong { font-size: 28px; color: var(--category-color); }
+.today-air-status p, .today-air-details p, .today-air-action strong { margin-top: 6px; line-height: 1.45; }
+.today-air-label, .today-air-details small, .today-air-action span { display: block; font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+.today-air-details { display: grid; gap: 12px; }
+.today-air-details strong { font-size: 14px; }
+.today-air-action { grid-column: 3; }
+
+.hero-reading-status { margin: 10px 0 6px; padding: 8px 10px; border-left: 4px solid var(--category-color); background: var(--category-soft); }
+.hero-reading-status strong { display: block; color: var(--category-color); }
+.hero-reading-status span { display: block; font-size: 12px; color: var(--text-muted); }
+
+.measurement-explanation { margin: 10px 0 14px; padding: 12px 14px; border-left: 4px solid var(--category-color); background: var(--category-soft); }
+.measurement-explanation > strong { color: var(--category-color); }
+.measurement-explanation p { margin-top: 5px; color: var(--text-main); }
+
+.pollutant-item-readable {
+  grid-template-columns: 1fr;
+  align-items: start;
+  gap: 10px;
+  border-top: 5px solid var(--category-color, var(--navy));
 }
+.pollutant-card-top { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 10px; }
+.air-category-badge { border: 1px solid var(--category-color); background: var(--category-soft); color: var(--category-color); padding: 5px 7px; font-family: var(--font-mono); font-size: 10px; font-weight: 700; text-transform: uppercase; }
+.pollutant-readable-value { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 6px; }
+.pollutant-readable-value strong { font-size: 28px; }
+.pollutant-readable-value span { font-family: var(--font-mono); font-size: 12px; color: var(--cobalt); }
+.pollutant-readable-value small { grid-column: 1 / -1; margin-top: 2px; color: var(--text-muted); }
+.pollutant-guidance { display: grid; gap: 7px; padding-top: 9px; border-top: 1px solid var(--border-light); }
+.pollutant-guidance p { font-size: 12.5px; line-height: 1.45; }
+.pollutant-guidance p strong { display: block; font-family: var(--font-mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+.pollutant-guidance-unavailable { color: var(--text-muted); }
 
 /* MOBILE NAV & RESPONSIVENESS */
 
@@ -1603,6 +1652,14 @@ body {
 
   .hero-main {
     grid-template-columns: 1fr;
+  }
+
+  .today-air-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .today-air-action {
+    grid-column: 1;
   }
 
   .hero-reading {
@@ -1696,6 +1753,19 @@ body {
     flex-direction: column;
     align-items: flex-start;
     gap: 6px;
+  }
+
+  .today-air-summary {
+    padding: 16px;
+  }
+
+  .pollutant-card-top {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+
+  .air-category-badge {
+    grid-column: 2;
+    justify-self: start;
   }
 }
 

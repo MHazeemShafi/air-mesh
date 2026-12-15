@@ -5,7 +5,7 @@ import {
 import MapView from './MapView';
 import Accordion from './Accordion';
 import { STATION, POLLUTANTS, WEATHER } from '../constants';
-import { formatTime, getReading } from '../utils/formatters';
+import { formatTime, getReading, getOverallAirSummary, getPollutantAirInfo } from '../utils/formatters';
 
 export default function OverviewTab({
   stationData,
@@ -25,6 +25,8 @@ export default function OverviewTab({
 }) {
   // Exclude PM2.5 from the "other pollutants" list so it's not redundantly shown
   const otherPollutants = POLLUTANTS.filter(p => p.id !== 'pm25');
+  const airSummary = getOverallAirSummary(stationData?.readings || []);
+  const pm25Info = getPollutantAirInfo('pm25', pm25);
 
   return (
     <div className="page-content" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
@@ -79,6 +81,13 @@ export default function OverviewTab({
               <span>{pm25?.unit || 'µg/m³'}</span>
             </div>
 
+            {pm25Info && (
+              <div className={`hero-reading-status category-${pm25Info.categoryInfo.slug}`}>
+                <strong>{pm25Info.categoryInfo.label}</strong>
+                <span>{pm25Info.categoryInfo.summary}</span>
+              </div>
+            )}
+
             <div className="reading-meta">
               <span>Reported measurement</span>
               <span className={`freshness-label ${freshness.toLowerCase().replaceAll(' ', '-')}`}>
@@ -108,6 +117,46 @@ export default function OverviewTab({
           </span>
         </div>
       </section>
+
+      {status === 'available' && airSummary ? (
+        <section className={`today-air-summary category-${airSummary.categoryInfo.slug}`} aria-labelledby="today-air-heading">
+          <div className="today-air-heading">
+            <span className="eyebrow">TODAY'S AIR QUALITY</span>
+            <h2 id="today-air-heading">What Does Today’s Air Mean?</h2>
+          </div>
+          <div className="today-air-status">
+            <span className="today-air-label">Overall guide</span>
+            <strong>{airSummary.categoryInfo.label}</strong>
+            <p>{airSummary.categoryInfo.summary}</p>
+          </div>
+          <div className="today-air-details">
+            <div>
+              <small>Main pollutant</small>
+              <strong>{airSummary.mainPollutant}</strong>
+              <p>{airSummary.explanation}</p>
+            </div>
+            <div>
+              <small>Who should be careful</small>
+              <strong>{airSummary.categoryInfo.health}</strong>
+            </div>
+          </div>
+          <div className="today-air-action">
+            <span>What should I do?</span>
+            <strong>{airSummary.categoryInfo.precaution}</strong>
+          </div>
+        </section>
+      ) : status === 'available' ? (
+        <section className="today-air-summary category-unavailable" aria-label="Air quality summary unavailable">
+          <div className="today-air-heading">
+            <span className="eyebrow">TODAY'S AIR QUALITY</span>
+            <h2>What Does Today’s Air Mean?</h2>
+          </div>
+          <div className="today-air-status">
+            <strong>Reading details unavailable</strong>
+            <p>A simple category cannot be calculated until a supported, current pollutant reading is available.</p>
+          </div>
+        </section>
+      ) : null}
 
       <section className="quick-stats" aria-label="Summary statistics">
         <div className="quick-stat">
@@ -223,6 +272,14 @@ export default function OverviewTab({
                 <strong>{pm25 ? pm25.value : '--'}</strong>
                 <span>{pm25?.unit || 'µg/m³'}</span>
               </div>
+
+              {pm25Info && (
+                <div className={`measurement-explanation category-${pm25Info.categoryInfo.slug}`}>
+                  <strong>{pm25Info.categoryInfo.label}</strong>
+                  <p>{pm25Info.categoryInfo.summary} {pm25Info.explanation}</p>
+                  <p><strong>What to do:</strong> {pm25Info.categoryInfo.precaution}</p>
+                </div>
+              )}
 
               <div className="measurement-bottom">
                 <span>Sensor-reported value</span>

@@ -15,7 +15,8 @@ import {
 } from './constants';
 import {
   getReading, getAge, getFreshness,
-  readJsonResponse, getApiMessage
+  readJsonResponse, getApiMessage,
+  getPollutantAirInfo
 } from './utils/formatters';
 
 import 'leaflet/dist/leaflet.css';
@@ -364,22 +365,59 @@ export default function App() {
       {items.map(item => {
         const reading = getReading(readings, item.id);
         const Icon = item.icon;
+        const airInfo = getPollutantAirInfo(item.id, reading);
+
+        if (item.id === 'temperature' || item.id === 'relativehumidity' || item.id === 'wind_speed' || item.id === 'wind_direction') {
+          return (
+            <article className="pollutant-item weather-item" key={item.id}>
+              <span className="pollutant-icon"><Icon size={18} /></span>
+              <div className="pollutant-copy">
+                <strong>{item.name}</strong>
+                <small>{item.description || 'Weather measurement'}</small>
+              </div>
+              <div className="pollutant-value">
+                <strong>{reading ? reading.value : '—'}</strong>
+                <small>{reading?.unit || 'No data'}</small>
+              </div>
+            </article>
+          );
+        }
 
         return (
-          <article className="pollutant-item" key={item.id}>
-            <span className="pollutant-icon">
-              <Icon size={18} />
-            </span>
-
-            <div className="pollutant-copy">
-              <strong>{item.name}</strong>
-              <small>{item.description}</small>
+          <article
+            className={`pollutant-item pollutant-item-readable ${airInfo ? `air-category-${airInfo.categoryInfo.slug}` : 'air-category-unavailable'}`}
+            key={item.id}
+          >
+            <div className="pollutant-card-top">
+              <span className="pollutant-icon"><Icon size={18} /></span>
+              <div className="pollutant-copy">
+                <strong>{item.name}</strong>
+                <small>{item.description}</small>
+              </div>
+              {airInfo && (
+                <span className={`air-category-badge category-${airInfo.categoryInfo.slug}`}>
+                  {airInfo.categoryInfo.label}
+                </span>
+              )}
             </div>
 
-            <div className="pollutant-value">
+            <div className="pollutant-readable-value">
               <strong>{reading ? reading.value : '—'}</strong>
-              <small>{reading?.unit || 'No data'}</small>
+              <span>{reading?.unit || 'No data'}</span>
+              {airInfo ? <small>{airInfo.categoryInfo.summary}</small> : <small>Reading unavailable — not shown as zero.</small>}
             </div>
+
+            {airInfo ? (
+              <div className="pollutant-guidance">
+                <p><strong>What it means</strong>{airInfo.explanation}</p>
+                <p><strong>Health impact</strong>{airInfo.categoryInfo.health}</p>
+                <p><strong>What to do</strong>{airInfo.categoryInfo.precaution}</p>
+              </div>
+            ) : (
+              <div className="pollutant-guidance pollutant-guidance-unavailable">
+                <p><strong>About this reading</strong>{reading ? 'A simple category is not available for this unit or pollutant.' : 'There is no sufficiently recent measurement.'}</p>
+              </div>
+            )}
           </article>
         );
       })}
