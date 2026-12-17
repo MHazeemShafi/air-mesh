@@ -541,7 +541,10 @@ export default function App() {
                 selectedStationId={alertStationId || (stationData?.locationId ? String(stationData.locationId) : '')}
                 savedStation={alertStationMeta}
                 alertLocationLabel={locationLabel}
-                onAlertStationChange={id => { setAlertStationId(String(id)); const match = (stationData?.stations || []).find(item => String(item.locationId) === String(id)); if (match) setAlertStationMeta(match); }}
+                stationData={stationData}
+                stationPickerBusy={refreshing}
+                onAlertLocationChoose={place => { const center = { lat: place.latitude, lon: place.longitude, label: place.label }; searchCenterRef.current = center; setLocationLabel(place.label); setAlertStationId(''); setAlertStationMeta(null); fetchData({ center }); }}
+                onAlertStationChange={id => { setAlertStationId(String(id)); const match = (stationData?.stations || []).find(item => String(item.locationId) === String(id)); if (match) setAlertStationMeta(match); fetchData({ locationId: id }); }}
               />
             )}
           </main>
