@@ -477,6 +477,9 @@ export default function App() {
                 invalidCount={invalidCount}
                 changeTab={changeTab}
                 renderPollutantGrid={renderPollutantGrid}
+                locationLabel={locationLabel}
+                onChooseLocation={place => { const center = { lat: place.latitude, lon: place.longitude, label: place.label }; searchCenterRef.current = center; setLocationLabel(place.label); fetchData({ center }); }}
+                onChooseStation={locationId => fetchData({ locationId })}
               />
             )}
 
