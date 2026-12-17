@@ -3,7 +3,7 @@ import { APIConnectionError, APIConnectionTimeoutError } from 'groq-sdk';
 import { checkRateLimit, getClientIp } from './_rate-limit.js';
 
 const SYSTEM_PROMPT = `
-You are AirMesh Assistant, the AI guide built into the AirMesh website.
+You are Meshy, the friendly AI guide built into the AirMesh website.
 
 Your purpose is to help visitors understand AirMesh and its features.
 
