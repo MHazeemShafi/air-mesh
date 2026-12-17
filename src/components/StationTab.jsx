@@ -31,7 +31,7 @@ export default function StationTab({
         </div>
 
         <h2>{stationData?.station || STATION.name}</h2>
-        <p>{STATION.city}, {STATION.state}, India</p>
+        <p>{stationData?.locality || 'Selected OpenAQ monitoring location'}</p>
 
         <div className="quality-grid">
           <div>
@@ -82,8 +82,8 @@ export default function StationTab({
         <div className="section-heading">
           <div>
             <span className="eyebrow">LOCATION</span>
-            <h2>Kadri, Mangaluru</h2>
-            <p>Geographic location of the reporting monitoring station.</p>
+            <h2>{stationData?.station || STATION.name}</h2>
+            <p>Geographic location of the selected reporting monitoring station.</p>
           </div>
         </div>
 
@@ -91,7 +91,7 @@ export default function StationTab({
           <div className="map-heading">
             <div>
               <strong>{stationData?.station || STATION.name}</strong>
-              <small>{STATION.city}, {STATION.state}</small>
+              <small>{stationData?.locality || 'Selected monitoring location'}</small>
             </div>
             <span className="map-status">
               <span className="live-dot" />
@@ -104,7 +104,7 @@ export default function StationTab({
           <div className="map-footer">
             <span>
               <MapPin size={13} />
-              {STATION.lat}, {STATION.lng}
+              {stationData?.coordinates?.latitude ?? STATION.lat}, {stationData?.coordinates?.longitude ?? STATION.lng}
             </span>
             <span>Map data © OpenStreetMap contributors</span>
           </div>
