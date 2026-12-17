@@ -145,11 +145,16 @@ async function fetchStationData(location, headers, now) {
 function stationScore(station) {
   // Prefer stations with the greatest number of fresh readings.
   // Break ties using recency, then proximity to Kadri.
+  const allReadings = [...station.readings, ...station.staleReadings];
   const freshPm25 = station.readings.some(reading => reading.parameter === 'pm25') ? 1 : 0;
   const freshPm10 = station.readings.some(reading => reading.parameter === 'pm10') ? 1 : 0;
+  const hasPm25 = allReadings.some(reading => reading.parameter === 'pm25') ? 1 : 0;
+  const hasPm10 = allReadings.some(reading => reading.parameter === 'pm10') ? 1 : 0;
   return [
     freshPm25,
     freshPm10,
+    hasPm25,
+    hasPm10,
     station.readings.length,
     station.newest,
     -(station.location.distanceMeters ?? Number.MAX_SAFE_INTEGER)
@@ -190,7 +195,7 @@ export default async function handler(req, res) {
 
   try {
     // Discover nearby OpenAQ locations instead of relying only on Kadri (44513).
-    const [nearbyData, originalData] = await Promise.all([
+    const [nearbyResult, originalResult] = await Promise.allSettled([
       fetchJson(
         `https://api.openaq.org/v3/locations?coordinates=${ORIGIN.latitude},${ORIGIN.longitude}&radius=${SEARCH_RADIUS_METERS}&iso=IN&limit=100`,
         headers
@@ -198,8 +203,19 @@ export default async function handler(req, res) {
       fetchJson(`https://api.openaq.org/v3/locations/${ORIGINAL_LOCATION_ID}`, headers)
     ]);
 
+    // Keep the original Kadri station as a fallback if nearby discovery fails.
+    const nearbyData = nearbyResult.status === 'fulfilled'
+      ? nearbyResult.value
+      : { results: [] };
+    const originalData = originalResult.status === 'fulfilled'
+      ? originalResult.value
+      : { results: [] };
     const original = originalData.results?.[0];
     const discovered = (nearbyData.results ?? []).map(classifyLocation);
+
+    if (!original && discovered.length === 0) {
+      throw new Error('OpenAQ station discovery and Kadri fallback both failed');
+    }
     const allLocations = new Map();
 
     if (original) allLocations.set(original.id, classifyLocation(original));
