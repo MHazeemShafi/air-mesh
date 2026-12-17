@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Bot,
+  MapPin,
   Maximize2,
   Minus,
   RotateCcw,
@@ -56,7 +57,7 @@ function getHttpErrorMessage(status, code) {
   return 'Unable to send your message. Please check it and try again.';
 }
 
-async function sendMessage(chatHistory, pageContext) {
+async function sendMessage(chatHistory, pageContext, siteContext) {
   const controller = new AbortController();
   const timeoutId = window.setTimeout(() => controller.abort(), 25_000);
   let response;
@@ -69,7 +70,8 @@ async function sendMessage(chatHistory, pageContext) {
       },
       body: JSON.stringify({
         messages: chatHistory,
-        pageContext
+        pageContext,
+        siteContext
       }),
       signal: controller.signal
     });
@@ -113,7 +115,28 @@ function createMessage(role, content) {
   };
 }
 
-export default function AIHelper({ pageContext }) {
+function formatInline(text) {
+  return text.split(/(\\*\\*[^*]+\\*\\*|`[^`]+`)/g).filter(Boolean).map((part, index) => {
+    if (part.startsWith('**') && part.endsWith('**')) return <strong key={index}>{part.slice(2, -2)}</strong>;
+    if (part.startsWith('`') && part.endsWith('`')) return <code key={index}>{part.slice(1, -1)}</code>;
+    return part;
+  });
+}
+
+function AssistantMessage({ content }) {
+  const paragraphs = content.split(/\\n{2,}/).filter(Boolean);
+  return <div className="ai-helper-formatted">{paragraphs.map((paragraph, index) => {
+    const lines = paragraph.split('\\n').filter(Boolean);
+    const isList = lines.every(line => /^\\s*(?:[-*]|\\d+\\.)\\s+/.test(line));
+    if (isList) return <ul key={index}>{lines.map((line, lineIndex) => <li key={lineIndex}>{formatInline(line.replace(/^\\s*(?:[-*]|\\d+\\.)\\s+/, ''))}</li>)}</ul>;
+    return <p key={index}>{lines.map((line, lineIndex) => {
+      const heading = line.match(/^#{1,3}\\s+(.+)/);
+      return <span className={heading ? 'ai-helper-inline-heading' : 'ai-helper-line'} key={lineIndex}>{formatInline(heading ? heading[1] : line)}</span>;
+    })}</p>;
+  })}</div>;
+}
+
+export default function AIHelper({ pageContext, locationLabel, stationData, dataStatus }) {
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState('');
   const [isOpen, setIsOpen] = useState(false);
@@ -147,6 +170,21 @@ export default function AIHelper({ pageContext }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
 
+  const siteContext = {
+    page: pageContext,
+    location: locationLabel || stationData?.locality || 'Selected location unavailable',
+    station: stationData?.station || null,
+    provider: stationData?.provider || null,
+    source: stationData?.source || null,
+    dataStatus: dataStatus || 'unavailable',
+    fetchedAt: stationData?.fetchedAt || null,
+    coordinates: stationData?.coordinates || null,
+    freshness: stationData?.freshness || null,
+    readings: stationData?.readings || [],
+    staleReadings: stationData?.staleReadings || [],
+    invalidReadings: stationData?.invalidReadings || []
+  };
+
   const requestReply = async history => {
     if (requestLock.current) return;
     requestLock.current = true;
@@ -154,7 +192,7 @@ export default function AIHelper({ pageContext }) {
     setError('');
 
     try {
-      const answer = await sendMessage(history, pageContext);
+      const answer = await sendMessage(history, pageContext, siteContext);
       setMessages(current => [
         ...current,
         createMessage('assistant', answer)
@@ -230,7 +268,7 @@ export default function AIHelper({ pageContext }) {
               </span>
               <div>
                 <h2 id="ai-helper-title">AirMesh Assistant</h2>
-                <p>Your guide to understanding air quality</p>
+                <p>Location-aware air quality guidance</p>
               </div>
             </div>
             <div className="ai-helper-header-actions">
@@ -274,7 +312,11 @@ export default function AIHelper({ pageContext }) {
             <>
               <div className="ai-helper-status">
                 <span className="ai-helper-status-dot" />
-                <span>Live readings checked when relevant</span>
+                <span>{dataStatus === 'available' ? 'Fresh station data available' : dataStatus === 'stale' ? 'Historical station data only' : 'Station data currently unavailable'}</span>
+              </div>
+              <div className="ai-helper-location" title={stationData?.station || ''}>
+                <MapPin size={14} aria-hidden="true" />
+                <span><strong>{locationLabel || 'Selected location'}</strong>{stationData?.station ? <small>{stationData.station}</small> : <small>Choose a monitoring station on the dashboard</small>}</span>
               </div>
 
               <div className="ai-helper-messages" aria-live="polite">
@@ -284,8 +326,7 @@ export default function AIHelper({ pageContext }) {
                   </span>
                   <div className="ai-helper-message-content">
                     <p>
-                      Hi! I can help explain AirMesh, air-quality readings,
-                      pollutants, and health guidance.
+                      Hi! I’m your AirMesh guide. I’m currently viewing {locationLabel || 'your selected area'}{stationData?.station ? ', using ' + stationData.station + '.' : '.'} Ask me about this station, its available measurements, pollutants or health guidance.
                     </p>
                   </div>
                 </div>
@@ -320,7 +361,7 @@ export default function AIHelper({ pageContext }) {
                       </span>
                     )}
                     <div className="ai-helper-message-content">
-                      <p>{message.content}</p>
+                      <AssistantMessage content={message.content} />
                     </div>
                   </div>
                 ))}
