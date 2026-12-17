@@ -4,8 +4,6 @@
    Precision · Editorial Discipline · Oversized Telemetry · Restrained Monospace
    ============================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap');
-
 :root {
   /* Typography System — Geist (Primary) + IBM Plex Mono (Secondary) */
   --font-primary: 'Geist', sans-serif;
