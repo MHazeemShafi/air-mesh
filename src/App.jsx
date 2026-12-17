@@ -20,7 +20,6 @@ import {
   getPollutantAirInfo, formatTime
 } from './utils/formatters';
 
-import 'leaflet/dist/leaflet.css';
 import './alerts.css';
 
 export default function App() {
