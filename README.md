@@ -1,4 +1,4 @@
-# AirMesh — Urban Air Quality & Daily Respiratory Alert System
+# AirMesh — Local Air Quality Monitoring & Respiratory Alerts
 
 [![Vite](https://img.shields.io/badge/Vite-6.4-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![React](https://img.shields.io/badge/React-18.3-61DAFB?logo=react&logoColor=black)](https://react.dev/)
@@ -7,7 +7,7 @@
 [![OpenAQ](https://img.shields.io/badge/OpenAQ-v3_CPCB_Data-4A90E2)](https://openaq.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**AirMesh** is a full-stack environmental monitoring web application and personalized notification engine. It pulls real-world continuous air pollution measurements from the **Central Pollution Control Board (CPCB)** monitoring station in **Kadri, Mangaluru** via the OpenAQ API, verifies sensor freshness and data integrity, and delivers scheduled daily email alerts to residents when pollutant concentrations exceed their custom respiratory health thresholds.
+**AirMesh** is a full-stack air-quality monitoring dashboard with location-aware station discovery, transparent measurement validation, health guidance, and configurable email notifications. It retrieves observed measurements from monitoring stations indexed by **OpenAQ v3** (including CPCB/KSPCB-published station data where available). The default search area is Kadri, Mangaluru, but users can choose another area and select from the stations returned for that location. Availability depends on the provider's published observations; AirMesh does not generate replacement readings when live data is missing.
 
 ---
 
@@ -16,12 +16,12 @@
 ```mermaid
 flowchart TD
     subgraph Data Layer
-        A[CPCB Kadri Station] -->|Reports readings| B[OpenAQ API v3]
+        A[Monitoring stations near selected coordinates] -->|Published observations| B[OpenAQ API v3]
     end
 
     subgraph Serverless Backend on Vercel
         B -->|Fetch sensor & location| C[api/air-quality.js]
-        C -->|Validate freshness & parameters| D[Sanitized JSON Feed]
+        C -->|Validate values, timestamps & station metadata| D[Sanitized JSON Feed]
         E[Vercel Daily Cron<br/>9:00 AM IST] -->|Bearer timingSafeEqual| F[api/daily-respiratory-alerts.js]
         D --> F
         G[api/subscribe.js] -->|SHA-256 Token| H[(Supabase PostgreSQL)]
@@ -37,7 +37,7 @@ flowchart TD
     end
 
     subgraph Client Application
-        D -->|5 min polling| N[React 18 + Vite UI]
+        D -->|Periodic refresh and location/station selection| N[React 18 + Vite UI]
         N -->|Leaflet Map + Recharts + Lucide| O[User Dashboard]
     end
 ```
@@ -46,23 +46,30 @@ flowchart TD
 
 ## Key Features
 
-### 1. Live Continuous Monitoring
-- **Real CPCB Sensor Data**: Connects directly to the Kadri, Mangaluru station (`Location ID: 44513`) via OpenAQ v3.
-- **Comprehensive Pollutant Coverage**: Real-time readings for **PM2.5, PM10, Ozone ($O_3$), Nitrogen Dioxide ($NO_2$), Sulphur Dioxide ($SO_2$), Carbon Monoxide ($CO$), Nitric Oxide ($NO$), and Nitrogen Oxides ($NO_x$)**.
-- **Meteorological Context**: Ambient temperature, relative humidity, wind speed, and wind direction.
+### 1. Observed Air-Quality Measurements
+- **OpenAQ v3 integration**: Retrieves measurements from monitoring stations returned for the selected coordinates. Kadri, Mangaluru is the default area, not the only supported search area.
+- **Location-aware discovery**: Searches nearby stations, evaluates their available observations, and returns station metadata so users can select a monitoring station.
+- **Pollutants**: Displays supported parameters reported by the selected station, such as PM2.5, PM10, ozone, nitrogen dioxide, sulphur dioxide, carbon monoxide, nitric oxide and nitrogen oxides when supplied by the source.
+- **No fabricated readings**: If measurements are missing, too old, or invalid, the dashboard reports their status instead of presenting simulated values as live data.
 
-### 2. Strict Data Validation Pipeline
+### 2. Location & Station Selection
+- Users can search around a chosen latitude/longitude and inspect nearby OpenAQ stations.
+- The API evaluates up to 12 candidate stations and prioritizes usable particulate readings, then other available current observations and recency.
+- A selected station can be requested explicitly; station ID, provider, coordinates and measurement timestamps are returned with the data.
+
+### 3. Strict Data Validation Pipeline
 - **Stale Detection**: Measurements older than 24 hours are classified as stale and excluded from live averages.
 - **Future Timestamp Protection**: Discards anomalies stamped >5 minutes in the future.
 - **Value Sanitization**: Automatically rejects negative, non-numeric, or malformed sensor telemetry.
 - **Dynamic Sensor Mapping**: Resolves raw sensor IDs against location parameter definitions to ensure unit and chemical accuracy.
 
-### 3. Configurable Respiratory Alert System
+### 4. Configurable Respiratory Alert System
 - **Tailored Profiles**: Three operational modes — **Respiratory-sensitive** (starts at WHO reference PM2.5 threshold of 15 µg/m³), **General updates**, or **Custom profile**.
 - **Per-Pollutant Thresholds**: Users specify custom numeric limits and units for any tracked pollutant.
-- **One Scheduled Daily Check**: Cron runs every morning at 3:30 AM UTC (9:00 AM IST) to evaluate the day's conditions without spamming users.
+- **Station-specific notifications**: Alert preferences store the selected station ID, coordinates, name and provider. The scheduled job fetches measurements for that saved station rather than assuming every subscriber wants Kadri.
+- **One Scheduled Daily Check**: Vercel Cron runs at 3:30 AM UTC (9:00 AM IST) and evaluates enabled preferences once per India calendar day. Notifications are sent only when eligible current readings exceed configured thresholds.
 
-### 4. Enterprise-Grade Security & Privacy
+### 5. Security & Privacy
 - **Cryptographic Token Hashing**: Verification and management tokens are generated with 32 bytes of entropy (`crypto.randomBytes`) and stored in Supabase exclusively as **SHA-256 hashes**. Plaintext tokens never touch the database.
 - **Timing-Safe Cron Authentication**: Uses `crypto.timingSafeEqual` for Bearer token verification to eliminate timing side-channel attacks.
 - **One-Click HMAC Unsubscribe**: Every email contains a cryptographically signed unsubscribe link (`api/unsubscribe?id=...&sig=...`), compliant with modern privacy standards.
@@ -70,10 +77,18 @@ flowchart TD
 - **Zero Client-Side Secret Leakage**: Service-role keys and email API tokens remain strictly confined to serverless functions.
 - **Strict Row Level Security (RLS)**: Public anonymous access to database tables is disabled; all queries go through backend API routes.
 
-### 5. AirMesh AI Assistant
+### 6. AirMesh AI Assistant
 - **Floating Chat Guide**: Ask questions about AirMesh, pollutants, readings, health guidance, and email alerts from any page.
 - **Server-Side Groq Integration**: The Groq API key is used only by the Vercel function and is never included in the frontend bundle.
 - **Contextual Live Readings**: Questions about current conditions reuse `/api/air-quality`; current, stale, and invalid measurements remain distinct, and the assistant does not infer an official AQI.
+
+
+### 7. Dashboard Loading Experience
+- **Initial-load skeleton UI**: A responsive placeholder mirrors the overview hero, PM2.5 reading, summary statistics, measurement section and map while the first station request is pending.
+- **Station controls stay available**: Location and station selection remain accessible during the initial load.
+- **No fake data**: Skeleton shapes are loading placeholders only; they are never presented as measurements.
+- **Refresh stability**: Existing readings remain visible during background refreshes instead of being replaced by skeletons.
+- **Accessibility**: Includes a screen-reader loading status, responsive layouts and reduced-motion support.
 
 ---
 
@@ -118,7 +133,8 @@ air-mesh/
 │   │   ├── GradientWave.jsx         # Ambient CSS wave animation
 │   │   ├── HealthTab.jsx            # Health & exposure guidelines
 │   │   ├── MapView.jsx              # Leaflet station map with Vite asset fix
-│   │   ├── OverviewTab.jsx          # Live readings, hero card & quick stats
+│   │   ├── OverviewTab.jsx          # Readings, hero, quick stats & initial-load skeleton
+│   │   ├── SkeletonUI.css           # Responsive accessible dashboard skeleton styles
 │   │   ├── PollutantsTab.jsx        # Detailed pollutant & weather metrics
 │   │   ├── Sidebar.jsx              # Navigation sidebar with ARIA roles
 │   │   ├── StationTab.jsx           # Technical station metadata & provider info
@@ -147,7 +163,7 @@ air-mesh/
 - **npm**: v9.0.0 or higher
 - **Supabase Account**: Free tier PostgreSQL database
 - **Brevo Account**: API key and verified sender email
-- **OpenAQ API Key**: Free API key from [openaq.org](https://openaq.org/)
+- **OpenAQ API Key**: API key for OpenAQ v3 access from [OpenAQ](https://openaq.org/)
 - **Groq API Key**: Server-side key for the AirMesh assistant
 
 ### 1. Clone the Repository
@@ -249,7 +265,9 @@ Open `http://localhost:5173` in your browser.
 
 ## Disclaimers & Attribution
 
-- **Data Attribution**: Measurements are provided by the **Central Pollution Control Board (CPCB)** and the **Karnataka State Pollution Control Board (KSPCB)** via the **OpenAQ** platform.
+- **Data Attribution**: Measurements are retrieved through **OpenAQ**. The original monitoring provider is shown when supplied by station metadata; CPCB/KSPCB attribution applies only to stations identified as such by the source.
+- **Coverage & availability**: AirMesh searches OpenAQ-indexed stations around the selected coordinates. It is not a guarantee of worldwide coverage, continuous sensor operation, or a reading for every pollutant or location. Data freshness and station availability depend on upstream providers.
+- **Measurement interpretation**: Values are source-reported concentrations with their reported units and timestamps. A recent API response does not necessarily mean the underlying sensor observation is recent.
 - **Health Disclaimer**: AirMesh provides educational environmental information. Threshold alerts do not constitute official medical advice, diagnoses, or individual health predictions. Residents with pre-existing cardiopulmonary conditions should consult healthcare professionals.
 
 ---
