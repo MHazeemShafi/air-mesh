@@ -5,7 +5,7 @@ import {
 import MapView from './MapView';
 import LocationStationPicker from './LocationStationPicker';
 import Accordion from './Accordion';
-import { STATION, POLLUTANTS, WEATHER } from '../constants';
+import { POLLUTANTS, WEATHER } from '../constants';
 import { formatTime, getReading, getOverallAirSummary, getPollutantAirInfo } from '../utils/formatters';
 
 export default function OverviewTab({
@@ -41,13 +41,13 @@ export default function OverviewTab({
 
         <div className="hero-topline">
           <span className="hero-kicker">
-            <span className="live-dot" />
+            <span className="hero-status-mark" />
             LOCAL ENVIRONMENTAL MONITORING
           </span>
 
           <span className="hero-location">
             <MapPin size={14} />
-            {locationLabel || `${STATION.city}, ${STATION.state}`}
+            {locationLabel || 'Choose a monitoring area'}
           </span>
         </div>
 
@@ -215,7 +215,7 @@ export default function OverviewTab({
           <div>
             <span className="eyebrow">01 / LIVE MONITORING</span>
             <h2>What is the air reporting?</h2>
-            <p>{stationData?.station || STATION.name}</p>
+            <p>{stationData?.station || 'Monitoring station not selected'}</p>
           </div>
 
           <button
@@ -347,12 +347,12 @@ export default function OverviewTab({
         <div className="map-panel">
           <div className="map-heading">
             <div>
-              <strong>{stationData?.station || STATION.name}</strong>
-              <small>{locationLabel || `${STATION.city}, ${STATION.state}`}</small>
+              <strong>{stationData?.station || 'Monitoring station not selected'}</strong>
+              <small>{locationLabel || 'Choose a monitoring area'}</small>
             </div>
 
             <span className="map-status">
-              <span className="live-dot" />
+              <span className="location-marker-dot" />
               MONITORING LOCATION
             </span>
           </div>
@@ -362,7 +362,7 @@ export default function OverviewTab({
           <div className="map-footer">
             <span>
               <MapPin size={13} />
-              {stationData?.coordinates?.latitude ?? STATION.lat}, {stationData?.coordinates?.longitude ?? STATION.lng}
+              {stationData?.coordinates?.latitude ?? '—'}, {stationData?.coordinates?.longitude ?? '—'}
             </span>
             <span>Map data © OpenStreetMap contributors</span>
           </div>
@@ -420,11 +420,10 @@ export default function OverviewTab({
         </div>
 
         <div>
-          <span className="eyebrow">PERSONAL AWARENESS</span>
-          <h2>Make environmental information easier to follow.</h2>
+          <span className="eyebrow">HEALTH & ENVIRONMENT</span>
+          <h2>Understand what air measurements can tell you.</h2>
           <p>
-            Explore general guidance and learn how to stay informed
-            about local monitoring measurements.
+            Learn how to interpret observations, check measurement age and understand general exposure considerations.
           </p>
         </div>
 
@@ -438,8 +437,8 @@ export default function OverviewTab({
       </section>
 
       <footer className="page-footer">
-        <span>AIRMESH / GLOBAL AIR MONITORING</span>
-        <span>REAL SENSOR DATA / CPCB VIA OPENAQ</span>
+        <span>AIRMESH / LOCAL AIR MONITORING</span>
+        <span>OBSERVATIONS / {stationData?.source || 'SOURCE NOT AVAILABLE'}</span>
       </footer>
     </div>
   );
