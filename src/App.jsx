@@ -573,7 +573,7 @@ export default function App() {
             ))}
           </nav>
         </div>
-        <AIHelper pageContext={activeTab} />
+        <AIHelper pageContext={activeTab} locationLabel={locationLabel} stationData={stationData} dataStatus={status} />
       </div>
     </>
   );
