@@ -6,7 +6,8 @@ export default function Sidebar({
   setSidebarOpen,
   activeTab,
   changeTab,
-  status
+  status,
+  locationLabel
 }) {
   return (
     <>
@@ -54,7 +55,7 @@ export default function Sidebar({
 
         <div className="workspace-chip">
           <span className="workspace-dot" />
-          <span>Mangaluru, Karnataka</span>
+          <span>{locationLabel || 'Mangaluru, Karnataka'}</span>
         </div>
 
         <div className="side-label nav-heading">
