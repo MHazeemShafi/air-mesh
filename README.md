@@ -1,189 +1,169 @@
-# AirMesh — Local Air Quality Monitoring & Respiratory Alerts
+# AirMesh
 
-[![Vite](https://img.shields.io/badge/Vite-6.4-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
-[![React](https://img.shields.io/badge/React-18.3-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com/)
-[![Brevo](https://img.shields.io/badge/Brevo-Email_API-0B996E)](https://www.brevo.com/)
-[![OpenAQ](https://img.shields.io/badge/OpenAQ-v3_CPCB_Data-4A90E2)](https://openaq.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+**Location-aware air-quality monitoring and respiratory alerts**
 
-**AirMesh** is a full-stack air-quality monitoring dashboard with location-aware station discovery, transparent measurement validation, health guidance, and configurable email notifications. It retrieves observed measurements from monitoring stations indexed by **OpenAQ v3** (including CPCB/KSPCB-published station data where available). The default search area is Kadri, Mangaluru, but users can choose another area and select from the stations returned for that location. Availability depends on the provider's published observations; AirMesh does not generate replacement readings when live data is missing.
+AirMesh is a web application for viewing air-quality measurements from monitoring stations indexed by OpenAQ. Users can search an area, review available nearby stations, inspect reported pollutant concentrations, and configure email alerts for a selected station.
 
----
+The default search area is Kadri, Mangaluru. Other locations depend on the stations and observations available through OpenAQ. AirMesh displays source-reported measurements and identifies data that is stale or unavailable. It does not generate substitute readings.
 
-## Architecture Overview
+## Features
+
+### Air-quality dashboard
+- Displays available measurements for PM2.5, PM10, ozone, nitrogen dioxide, sulphur dioxide, carbon monoxide, nitric oxide and nitrogen oxides.
+- Shows station details, provider information, units and observation timestamps when supplied by the source.
+- Separates current, stale and unavailable measurements.
+- Uses Leaflet for the station map and Recharts for data visualisation.
+
+### Location and station discovery
+- Searches for OpenAQ-indexed monitoring stations near the selected coordinates.
+- Evaluates nearby stations and prioritises those with usable particulate measurements, followed by other current observations and recency.
+- Supports selecting a returned station and requesting its measurements by station ID.
+- Station coverage depends on the upstream data provider.
+
+### Data validation
+- Classifies observations older than 24 hours as stale.
+- Rejects timestamps more than five minutes in the future.
+- Rejects negative, non-numeric and malformed values.
+- Resolves sensor parameters against station metadata to retain the reported pollutant and unit.
+
+### Email alerts
+- Supports respiratory-sensitive, general and custom alert preferences.
+- Allows users to select pollutants and configure thresholds.
+- Saves the selected station ID and station details with the alert preferences.
+- Runs a scheduled check once per day at 09:00 IST.
+- Sends an email when an eligible current measurement exceeds a configured threshold.
+
+Email alerts are scheduled checks, not real-time notifications. Delivery depends on the availability of station data and the email provider.
+
+### AirMesh assistant
+- Provides information about AirMesh, pollutants, displayed readings, health guidance and alert settings.
+- Uses a server-side Groq integration.
+- Keeps the Groq API key out of the client application.
+- Distinguishes current, stale and unavailable readings when responding to questions about dashboard data.
+
+### Loading and accessibility
+- Displays a skeleton layout while the initial dashboard request is loading.
+- Keeps location and station controls available during loading.
+- Retains existing readings during background refreshes.
+- Includes a screen-reader loading status and reduced-motion support.
+
+## Architecture
 
 ```mermaid
 flowchart TD
-    subgraph Data Layer
-        A[Monitoring stations near selected coordinates] -->|Published observations| B[OpenAQ API v3]
-    end
+    A[Selected location] --> B[OpenAQ API v3]
+    B --> C[api/air-quality.js]
+    C --> D[Validate observations and station metadata]
+    D --> E[React dashboard]
+    E --> F[Leaflet map and measurement charts]
 
-    subgraph Serverless Backend on Vercel
-        B -->|Fetch sensor & location| C[api/air-quality.js]
-        C -->|Validate values, timestamps & station metadata| D[Sanitized JSON Feed]
-        E[Vercel Daily Cron<br/>9:00 AM IST] -->|Bearer timingSafeEqual| F[api/daily-respiratory-alerts.js]
-        D --> F
-        G[api/subscribe.js] -->|SHA-256 Token| H[(Supabase PostgreSQL)]
-        I[api/verify-subscription.js] -->|Activate| H
-        J[api/manage-alert-settings.js] -->|Update| H
-        K[api/unsubscribe.js] -->|HMAC Verified| H
-        F -->|Query verified active subscribers| H
-    end
+    G[Vercel daily cron] --> H[api/daily-respiratory-alerts.js]
+    H --> I[Load saved alert preferences]
+    I --> J[Fetch selected station measurements]
+    J --> K[Evaluate configured thresholds]
+    K --> L[Brevo email API]
 
-    subgraph Notifications
-        F -->|Trigger threshold exceeded| L[Brevo API]
-        L -->|HTML email with 1-click unsubscribe| M[Subscribers Inbox]
-    end
-
-    subgraph Client Application
-        D -->|Periodic refresh and location/station selection| N[React 18 + Vite UI]
-        N -->|Leaflet Map + Recharts + Lucide| O[User Dashboard]
-    end
+    M[Subscription and settings API routes] --> N[(Supabase PostgreSQL)]
+    H --> N
 ```
 
----
+## Technology
 
-## Key Features
+| Area | Technology |
+|---|---|
+| Frontend | React 18, Vite 6, JavaScript |
+| Styling | CSS and CSS variables |
+| Maps | Leaflet, OpenStreetMap |
+| Charts | Recharts |
+| Icons | Lucide React |
+| Backend | Node.js serverless functions on Vercel |
+| Database | Supabase PostgreSQL |
+| Air-quality data | OpenAQ API v3 |
+| Email | Brevo API |
+| Assistant | Groq SDK |
+| Hosting and scheduled jobs | Vercel |
 
-### 1. Observed Air-Quality Measurements
-- **OpenAQ v3 integration**: Retrieves measurements from monitoring stations returned for the selected coordinates. Kadri, Mangaluru is the default area, not the only supported search area.
-- **Location-aware discovery**: Searches nearby stations, evaluates their available observations, and returns station metadata so users can select a monitoring station.
-- **Pollutants**: Displays supported parameters reported by the selected station, such as PM2.5, PM10, ozone, nitrogen dioxide, sulphur dioxide, carbon monoxide, nitric oxide and nitrogen oxides when supplied by the source.
-- **No fabricated readings**: If measurements are missing, too old, or invalid, the dashboard reports their status instead of presenting simulated values as live data.
+## Data and limitations
 
-### 2. Location & Station Selection
-- Users can search around a chosen latitude/longitude and inspect nearby OpenAQ stations.
-- The API evaluates up to 12 candidate stations and prioritizes usable particulate readings, then other available current observations and recency.
-- A selected station can be requested explicitly; station ID, provider, coordinates and measurement timestamps are returned with the data.
+AirMesh retrieves observations through OpenAQ. The original monitoring provider is displayed when the station metadata identifies it. CPCB or KSPCB attribution therefore applies only to stations identified as such by the source.
 
-### 3. Strict Data Validation Pipeline
-- **Stale Detection**: Measurements older than 24 hours are classified as stale and excluded from live averages.
-- **Future Timestamp Protection**: Discards anomalies stamped >5 minutes in the future.
-- **Value Sanitization**: Automatically rejects negative, non-numeric, or malformed sensor telemetry.
-- **Dynamic Sensor Mapping**: Resolves raw sensor IDs against location parameter definitions to ensure unit and chemical accuracy.
+Coverage is determined by the stations indexed by OpenAQ. A location may have no nearby station, and a station may not report every pollutant. The latest API response does not guarantee that the underlying observation is recent; AirMesh checks the observation timestamp before treating a value as current.
 
-### 4. Configurable Respiratory Alert System
-- **Tailored Profiles**: Three operational modes — **Respiratory-sensitive** (starts at WHO reference PM2.5 threshold of 15 µg/m³), **General updates**, or **Custom profile**.
-- **Per-Pollutant Thresholds**: Users specify custom numeric limits and units for any tracked pollutant.
-- **Station-specific notifications**: Alert preferences store the selected station ID, coordinates, name and provider. The scheduled job fetches measurements for that saved station rather than assuming every subscriber wants Kadri.
-- **One Scheduled Daily Check**: Vercel Cron runs at 3:30 AM UTC (9:00 AM IST) and evaluates enabled preferences once per India calendar day. Notifications are sent only when eligible current readings exceed configured thresholds.
+AirMesh displays pollutant concentrations and source-reported units. It does not present instantaneous measurements as an official CPCB Air Quality Index.
 
-### 5. Security & Privacy
-- **Cryptographic Token Hashing**: Verification and management tokens are generated with 32 bytes of entropy (`crypto.randomBytes`) and stored in Supabase exclusively as **SHA-256 hashes**. Plaintext tokens never touch the database.
-- **Timing-Safe Cron Authentication**: Uses `crypto.timingSafeEqual` for Bearer token verification to eliminate timing side-channel attacks.
-- **One-Click HMAC Unsubscribe**: Every email contains a cryptographically signed unsubscribe link (`api/unsubscribe?id=...&sig=...`), compliant with modern privacy standards.
-- **Sliding-Window Rate Limiting**: All public endpoints (`/api/subscribe`, `/api/request-alert-settings`, etc.) are protected against brute-force and spam abuse.
-- **Zero Client-Side Secret Leakage**: Service-role keys and email API tokens remain strictly confined to serverless functions.
-- **Strict Row Level Security (RLS)**: Public anonymous access to database tables is disabled; all queries go through backend API routes.
+## Project structure
 
-### 6. AirMesh AI Assistant
-- **Floating Chat Guide**: Ask questions about AirMesh, pollutants, readings, health guidance, and email alerts from any page.
-- **Server-Side Groq Integration**: The Groq API key is used only by the Vercel function and is never included in the frontend bundle.
-- **Contextual Live Readings**: Questions about current conditions reuse `/api/air-quality`; current, stale, and invalid measurements remain distinct, and the assistant does not infer an official AQI.
-
-
-### 7. Dashboard Loading Experience
-- **Initial-load skeleton UI**: A responsive placeholder mirrors the overview hero, PM2.5 reading, summary statistics, measurement section and map while the first station request is pending.
-- **Station controls stay available**: Location and station selection remain accessible during the initial load.
-- **No fake data**: Skeleton shapes are loading placeholders only; they are never presented as measurements.
-- **Refresh stability**: Existing readings remain visible during background refreshes instead of being replaced by skeletons.
-- **Accessibility**: Includes a screen-reader loading status, responsive layouts and reduced-motion support.
-
----
-
-## Tech Stack
-
-| Layer | Technology | Purpose |
-|---|---|---|
-| **Frontend** | React 18.3, Vite 6.4, JavaScript | Responsive single-page application |
-| **Styling** | Modern CSS3 & CSS Variables | Cloud, sky & navy environmental theme |
-| **Mapping** | Leaflet 1.9 & OpenStreetMap | Interactive location visualization |
-| **Charts & Icons** | Recharts 2.15 & Lucide React | Visual analytics and iconography |
-| **Serverless API** | Node.js Serverless Functions | Edge-compatible API routes on Vercel |
-| **Database** | Supabase (PostgreSQL 15+) | Subscriber store with Row Level Security |
-| **Email Service** | Brevo API | Transactional verification & alert emails |
-| **AI Assistant** | Groq SDK | Server-side AirMesh Q&A and contextual readings |
-| **Data Provider** | OpenAQ API v3 | Central Pollution Control Board (CPCB) feed |
-| **Hosting & CI/CD** | Vercel | Production hosting with automated crons |
-
----
-
-## Project Structure
-
-```
+```text
 air-mesh/
-├── api/                             # Serverless backend API routes
-│   ├── _rate-limit.js               # Sliding-window IP rate limiter
-│   ├── _lib/send-brevo.js           # Shared Brevo email sender
-│   ├── _supabase.js                 # Lazy-initialized Supabase client
-│   ├── air-quality.js               # OpenAQ data fetcher & validator
-│   ├── ai-assistant.js              # Rate-limited Groq assistant endpoint
-│   ├── daily-respiratory-alerts.js  # Scheduled cron evaluator & mailer
-│   ├── manage-alert-settings.js     # Token-verified settings loader/saver
-│   ├── request-alert-settings.js    # Magic link email dispatcher
-│   ├── subscribe.js                 # Subscription handler & verification sender
-│   ├── unsubscribe.js               # One-click HMAC signed unsubscribe
-│   └── verify-subscription.js       # SHA-256 verification token validator
-├── src/                             # Modular React 18 frontend
-│   ├── components/                  # Accessible UI components
-│   │   ├── Accordion.jsx            # Accessible collapsible panel
-│   │   ├── AlertsTab.jsx            # Email alert subscription & settings view
-│   │   ├── AIHelper/                 # Floating assistant and chat styling
-│   │   ├── GradientWave.jsx         # Ambient CSS wave animation
-│   │   ├── HealthTab.jsx            # Health & exposure guidelines
-│   │   ├── MapView.jsx              # Leaflet station map with Vite asset fix
-│   │   ├── OverviewTab.jsx          # Readings, hero, quick stats & initial-load skeleton
-│   │   ├── SkeletonUI.css           # Responsive accessible dashboard skeleton styles
-│   │   ├── PollutantsTab.jsx        # Detailed pollutant & weather metrics
-│   │   ├── Sidebar.jsx              # Navigation sidebar with ARIA roles
-│   │   ├── StationTab.jsx           # Technical station metadata & provider info
-│   │   └── Topbar.jsx               # Breadcrumbs, status badge & refresh trigger
-│   ├── constants/                   # Application constants, units & station coords
-│   ├── utils/                       # Date formatters, freshness & API helpers
-│   ├── alerts.css                   # Alert system styling
-│   ├── App.jsx                      # Main app shell & orchestrator
-│   ├── main.jsx                     # Application entrypoint
-│   └── styles.css                   # Core application styles
+├── api/
+│   ├── _lib/
+│   │   └── send-brevo.js
+│   ├── _rate-limit.js
+│   ├── _supabase.js
+│   ├── air-quality.js
+│   ├── ai-assistant.js
+│   ├── daily-respiratory-alerts.js
+│   ├── manage-alert-settings.js
+│   ├── request-alert-settings.js
+│   ├── subscribe.js
+│   ├── unsubscribe.js
+│   └── verify-subscription.js
+├── src/
+│   ├── components/
+│   │   ├── AIHelper/
+│   │   ├── AlertsTab.jsx
+│   │   ├── Accordion.jsx
+│   │   ├── GradientWave.jsx
+│   │   ├── HealthTab.jsx
+│   │   ├── MapView.jsx
+│   │   ├── OverviewTab.jsx
+│   │   ├── PollutantsTab.jsx
+│   │   ├── Sidebar.jsx
+│   │   ├── SkeletonUI.css
+│   │   ├── StationTab.jsx
+│   │   └── Topbar.jsx
+│   ├── constants/
+│   ├── utils/
+│   ├── App.jsx
+│   ├── alerts.css
+│   ├── main.jsx
+│   └── styles.css
 ├── supabase/
-│   └── schema.sql                   # Full PostgreSQL DDL, indexes & RLS policies
-├── .env.example                     # Environment variables template
-├── index.html                       # HTML5 template with SEO meta tags
-├── package.json                     # Dependencies & scripts
-├── vercel.json                      # Vercel daily cron configuration
-└── vite.config.js                   # Vite configuration with proxy support
+│   └── schema.sql
+├── .env.example
+├── index.html
+├── package.json
+├── vercel.json
+└── vite.config.js
 ```
 
----
+## Local setup
 
-## Getting Started
+### Requirements
+- Node.js 18 or later
+- npm
+- Supabase project
+- OpenAQ API key
+- Brevo API key and verified sender address
+- Groq API key for the assistant
 
-### Prerequisites
-- **Node.js**: v18.0.0 or higher (v20+ recommended)
-- **npm**: v9.0.0 or higher
-- **Supabase Account**: Free tier PostgreSQL database
-- **Brevo Account**: API key and verified sender email
-- **OpenAQ API Key**: API key for OpenAQ v3 access from [OpenAQ](https://openaq.org/)
-- **Groq API Key**: Server-side key for the AirMesh assistant
+### 1. Clone the repository
 
-### 1. Clone the Repository
 ```bash
 git clone https://github.com/MHazeemShafi/air-mesh.git
 cd air-mesh
 ```
 
-### 2. Install Dependencies
+### 2. Install dependencies
+
 ```bash
 npm install
 ```
 
-### 3. Configure Environment Variables
-Copy `.env.example` to `.env.local`:
-```bash
-cp .env.example .env.local
-```
+### 3. Configure environment variables
 
-Fill in your credentials:
+Copy `.env.example` to `.env.local` and provide the required values.
+
 ```ini
 OPENAQ_API_KEY=your_openaq_api_key
 SUPABASE_URL=https://your-project.supabase.co
@@ -193,85 +173,62 @@ BREVO_FROM_EMAIL=alerts@yourdomain.com
 BREVO_FROM_NAME=AirMesh
 GROQ_API_KEY=your_groq_api_key
 APP_URL=http://localhost:3000
-CRON_SECRET=your_32_character_random_cron_secret
+CRON_SECRET=your_random_cron_secret
 ```
 
-Keep `GROQ_API_KEY` server-side; never prefix it with `VITE_`. Use the Vercel
-CLI on `http://localhost:3000` for local serverless API testing.
+Keep service-role credentials and API keys on the server. Do not expose them through variables prefixed with `VITE_`.
 
-### 4. Initialize Database Schema
-1. Open your [Supabase Dashboard](https://supabase.com/dashboard).
-2. Go to the **SQL Editor**.
-3. Paste the contents of `supabase/schema.sql` and click **Run**.
-4. Both `email_subscribers` and `air_alert_preferences` tables will be created with primary keys, indexes, triggers, and Row Level Security.
+### 4. Set up Supabase
 
-### 5. Start Development Server
+1. Open the Supabase project dashboard.
+2. Go to the SQL Editor.
+3. Run the SQL in `supabase/schema.sql`.
+4. Confirm that the subscriber and alert-preference tables and their row-level security policies have been created.
+
+### 5. Run the application
+
+Start the Vite development server:
+
 ```bash
 npm run dev
 ```
-Open `http://localhost:5173` in your browser.
 
-> **Tip for Full Local Serverless Testing**: Install the Vercel CLI (`npm i -g vercel`) and run `vercel dev` to run both the frontend and serverless `/api` routes on `http://localhost:3000`.
+For local testing of Vercel API routes, install the Vercel CLI and run:
 
----
+```bash
+vercel dev
+```
 
-## Deployment Guide (Vercel)
+## Deployment
 
-1. Push your repository to GitHub.
-2. Import the project into [Vercel](https://vercel.com/).
-3. Add the 8 required environment variables in **Project Settings -> Environment Variables**:
-   - `OPENAQ_API_KEY`
-   - `SUPABASE_URL`
-   - `SUPABASE_SERVICE_ROLE_KEY`
-   - `BREVO_API_KEY`
-   - `BREVO_FROM_EMAIL`
-   - `GROQ_API_KEY`
-   - `APP_URL` (set to your Vercel deployment URL, e.g. `https://airmesh.vercel.app`)
-   - `CRON_SECRET`
-4. Deploy! Vercel will automatically configure the daily cron trigger defined in `vercel.json`:
-   ```json
-   {
-     "crons": [
-       {
-         "path": "/api/daily-respiratory-alerts",
-         "schedule": "30 3 * * *"
-       }
-     ]
-   }
-   ```
-5. **Testing Cron Manually**:
-   ```bash
-   curl -X GET "https://your-app.vercel.app/api/daily-respiratory-alerts" \
-        -H "Authorization: Bearer <CRON_SECRET>"
-   ```
+1. Import the GitHub repository into Vercel.
+2. Add the environment variables listed in `.env.example` to the Vercel project.
+3. Set `APP_URL` to the deployed application URL.
+4. Deploy the project.
+5. Confirm that the daily cron job is enabled in the Vercel project.
 
----
+The scheduled job is configured in `vercel.json` to run at 03:30 UTC, which is 09:00 IST.
 
-## Viva & Technical Interview Talking Points
+To invoke the alert endpoint manually:
 
-1. **How do you guarantee subscriber privacy and prevent token leakage?**
-   > *"We employ SHA-256 one-way hashing for all verification and management tokens. Only the hashed digest is persisted in Supabase; the raw token is only present in the user's email link. Even in the event of an unauthorized database read, an attacker cannot forge verification requests or hijack management links."*
+```bash
+curl -X GET "https://your-app.vercel.app/api/daily-respiratory-alerts" \
+  -H "Authorization: Bearer YOUR_CRON_SECRET"
+```
 
-2. **How does the alert system prevent duplicate emails?**
-   > *"The daily cron records the India Standard Time date (`last_notification_date`) in the subscriber's preference record. Before evaluating thresholds, the system checks whether today's date is already recorded. Furthermore, the timestamp is only committed to the database after Brevo accepts the message, ensuring failed email deliveries are not incorrectly counted."*
+## Technical notes
 
-3. **Why does the dashboard display raw PM2.5 concentrations instead of an AQI?**
-   > *"An official National Air Quality Index (NAQI) prescribed by the CPCB requires a minimum 16-hour data completeness criteria across at least three pollutants (including PM10 or PM2.5) to compute mathematical sub-indices. Displaying instantaneous sensor readings as a pseudo-AQI is scientifically inaccurate. AirMesh displays raw concentrations in standard units (µg/m³, ppb) with explicit transparency disclaimers."*
+- Verification and management tokens are stored as SHA-256 hashes.
+- Cron authentication uses timing-safe token comparison.
+- Unsubscribe links are signed and verified by the backend.
+- Public API routes use rate limiting.
+- Supabase service-role credentials and provider API keys are used only by server-side functions.
+- Alert preferences are associated with a selected station rather than a single hard-coded location.
 
-4. **How are timing attacks mitigated on protected endpoints?**
-   > *"The cron endpoint compares the incoming Bearer token against `CRON_SECRET` using `crypto.timingSafeEqual`. This ensures the execution duration is constant regardless of where a mismatch occurs, preventing attackers from brute-forcing secrets through latency analysis."*
+## Health information
 
----
-
-## Disclaimers & Attribution
-
-- **Data Attribution**: Measurements are retrieved through **OpenAQ**. The original monitoring provider is shown when supplied by station metadata; CPCB/KSPCB attribution applies only to stations identified as such by the source.
-- **Coverage & availability**: AirMesh searches OpenAQ-indexed stations around the selected coordinates. It is not a guarantee of worldwide coverage, continuous sensor operation, or a reading for every pollutant or location. Data freshness and station availability depend on upstream providers.
-- **Measurement interpretation**: Values are source-reported concentrations with their reported units and timestamps. A recent API response does not necessarily mean the underlying sensor observation is recent.
-- **Health Disclaimer**: AirMesh provides educational environmental information. Threshold alerts do not constitute official medical advice, diagnoses, or individual health predictions. Residents with pre-existing cardiopulmonary conditions should consult healthcare professionals.
-
----
+AirMesh provides environmental information for general awareness. Alert thresholds are configurable and should not be interpreted as medical advice, diagnosis or an individual health assessment. People with respiratory or cardiovascular conditions should follow guidance from their healthcare professional and relevant public-health authorities.
 
 ## License
 
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+This project is distributed under the MIT License. See [LICENSE](LICENSE) for details.
