@@ -354,3 +354,121 @@ button, a, summary { -webkit-tap-highlight-color: transparent; }
   .guidance-intro { grid-template-columns: 1fr; }
   .guidance-intro-icon { display: none; }
 }
+
+
+/* Senior visual pass: one restrained surface system, balanced page endings,
+   and no misleading "live" decoration on a static map/location label. */
+:root {
+  --bg: #F5F7F9;
+  --bg-subtle: #F8FAFB;
+  --surface: #FFFFFF;
+  --surface-alt: #F7F9FB;
+  --surface-muted: #EDF2F6;
+  --text-main: #263746;
+  --text-muted: #657887;
+  --text-subtle: #8493A0;
+  --navy: #173A56;
+  --navy-dark: #102D43;
+  --cobalt: #397EAA;
+  --cobalt-dark: #2B668D;
+  --ice-blue: #EEF4F8;
+  --mist: #E8EFF4;
+  --sky-blue: #DCE8F0;
+  --sky-blue-light: #F1F5F8;
+  --border: #D7E0E7;
+  --border-light: #DCE5EB;
+  --border-subtle: #E6EBEF;
+}
+body { background: var(--bg); }
+#root { background-image: none; }
+.gradient-wave-background { opacity: .16 !important; }
+.gradient-wave-background canvas { filter: saturate(.62); }
+.airmesh-content { background: transparent; }
+.main-area { background: rgba(245,247,249,.72); }
+.topbar { position: sticky; top: 0; z-index: 30; min-height: 58px; }
+.hero-status-mark, .location-marker-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 2px;
+  background: var(--cobalt);
+}
+.map-status { color: var(--text-muted); }
+.cta-panel {
+  display: grid;
+  grid-template-columns: 48px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 18px;
+  margin: 22px 0 18px;
+  padding: clamp(18px, 2.8vw, 26px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  background: #FFFFFF;
+  box-shadow: var(--shadow-sm);
+}
+.cta-panel > div:nth-child(2) { min-width: 0; }
+.cta-panel .cta-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--ice-blue);
+  color: var(--cobalt-dark);
+}
+.cta-panel h2 { margin: 4px 0 5px; color: var(--navy); font-size: clamp(18px, 2vw, 22px); line-height: 1.25; }
+.cta-panel p { max-width: 620px; color: var(--text-muted); font-size: 13px; line-height: 1.55; }
+.cta-panel .solid-button { justify-self: end; white-space: nowrap; }
+.page-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 8px;
+  padding: 17px 2px 6px;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-subtle);
+  font: 500 10px/1.5 var(--font-mono);
+  letter-spacing: .06em;
+}
+.info-note {
+  background: #F5F8FA;
+  border-color: var(--border-subtle);
+  border-left-color: var(--cobalt);
+  border-radius: 10px;
+}
+.guidance-list > div { background: transparent; }
+.guidance-list > div > span { color: var(--cobalt-dark); }
+.section-block, .station-detail-card, .email-form, .alert-manage-panel,
+.alert-existing-panel, .today-air-summary, .cta-panel, .guidance-intro {
+  background: #FFFFFF;
+}
+.hero { background: #FFFFFF; }
+.hero-reading { background: #F2F6F9; }
+.quick-stat { background: #FFFFFF; }
+.nav-link.active { background: #EAF1F6; border-color: #D3E0E9; color: var(--navy); }
+.connection-status.available { color: #226B4F; background: #EFF7F2; border-color: #D7E9DE; }
+.connection-status.stale { color: #8A5B16; background: #FFF7E9; border-color: #EADDBF; }
+.connection-status.unavailable, .connection-status.loading { color: #647583; background: #F3F6F8; }
+.connection-status.error { color: #96383B; background: #FFF3F2; border-color: #EBCBCB; }
+
+@media (max-width: 700px) {
+  .cta-panel {
+    grid-template-columns: 40px minmax(0,1fr);
+    align-items: start;
+    gap: 12px;
+    padding: 17px;
+  }
+  .cta-panel .cta-icon { width: 38px; height: 38px; }
+  .cta-panel > div:nth-child(2) { grid-column: 2; }
+  .cta-panel .solid-button {
+    grid-column: 2;
+    justify-self: start;
+    width: auto;
+    max-width: 100%;
+    white-space: normal;
+  }
+  .page-footer { flex-direction: column; align-items: flex-start; }
+  .topbar { z-index: 40; }
+}
