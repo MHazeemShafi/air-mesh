@@ -708,14 +708,14 @@
 /* Meshy character art and expressive micro-animations */
 .meshy-mascot { width: 38px; height: 40px; transform-origin: 50% 85%; }
 .meshy-mascot svg { overflow: visible; }
-.meshy-shell { fill: url(#meshy-shell-shine); stroke: #163A5C; stroke-width: 2.2; }
+.meshy-shell { fill: #F7FBFF; stroke: #163A5C; stroke-width: 2.2; }
 .meshy-shell-highlight { fill: none; stroke: rgba(255,255,255,.95); stroke-width: 1.7; stroke-linecap: round; }
 .meshy-face { fill: #102F55; stroke: #2D75B5; stroke-width: 1.4; }
 .meshy-eye, .meshy-mouth { fill: none; stroke: #DDF4FF; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 .meshy-body { fill: #DCEEFF; stroke: #163A5C; stroke-width: 1.8; }
 .meshy-chest-mark { fill: none; stroke: #2678B9; stroke-width: 1.7; stroke-linecap: round; }
 .meshy-ear { fill: #DCEEFF; stroke: #163A5C; stroke-width: 1.8; }
-.meshy-ear-light { fill: url(#meshy-ear-glow); stroke: #163A5C; stroke-width: 1; }
+.meshy-ear-light { fill: #47C5E5; stroke: #163A5C; stroke-width: 1; }
 .meshy-ear-light--right { opacity: .85; }
 .meshy-leaf { fill: #57B9C6; stroke: #163A5C; stroke-width: 1.3; }
 .meshy-leaf--second { fill: #83D5C7; }
