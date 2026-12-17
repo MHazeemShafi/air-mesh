@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Globe2, MapPin, Search, Radio, ChevronDown } from 'lucide-react';
 
 export default function LocationStationPicker({ stationData, locationLabel, onChooseLocation, onChooseStation, busy, selectedStationId }) {
+  const searchId = useId();
+  const stationId = useId();
   const [query, setQuery] = useState('');
   const [places, setPlaces] = useState([]);
   const [searching, setSearching] = useState(false);
@@ -37,7 +39,7 @@ export default function LocationStationPicker({ stationData, locationLabel, onCh
         <span className="location-picker-summary-icon"><Globe2 size={18} /></span>
         <span className="location-picker-summary-copy">
           <strong>Monitoring location</strong>
-          <small>{locationLabel || 'Mangaluru, Karnataka, India'} · {currentName}</small>
+          <small>{locationLabel || 'No location selected'} · {currentName}</small>
         </span>
         <span className="location-picker-summary-action">Change location <ChevronDown size={16} /></span>
       </summary>
@@ -45,9 +47,9 @@ export default function LocationStationPicker({ stationData, locationLabel, onCh
       <div className="location-picker-body">
         <p className="location-picker-help">Search for a city or place, then select a nearby reporting station.</p>
         <form className="location-search-form" onSubmit={submit}>
-          <label htmlFor="airmesh-location-search">Search city or place</label>
+          <label htmlFor={searchId}>Search city or place</label>
           <div className="location-search-row">
-            <input id="airmesh-location-search" value={query} onChange={event => setQuery(event.target.value)} placeholder="e.g. Bengaluru, India" maxLength={120} />
+            <input id={searchId} value={query} onChange={event => setQuery(event.target.value)} placeholder="e.g. Bengaluru, India" maxLength={120} />
             <button className="solid-button" type="submit" disabled={searching || query.trim().length < 2}>
               <Search size={15} /> {searching ? 'Searching…' : 'Search'}
             </button>
@@ -57,7 +59,7 @@ export default function LocationStationPicker({ stationData, locationLabel, onCh
         {error && <p className="location-picker-error" role="alert">{error}</p>}
 
         {places.length > 0 && (
-          <div className="location-search-results">
+          <div className="location-search-results" aria-live="polite">
             <strong>Choose a place</strong>
             {places.map((place, index) => (
               <button key={`${place.latitude}-${place.longitude}-${index}`} type="button" onClick={() => { setPlaces([]); setQuery(place.label.split(',').slice(0, 2).join(',')); onChooseLocation(place); }}>
@@ -70,10 +72,10 @@ export default function LocationStationPicker({ stationData, locationLabel, onCh
         <div className="station-picker-row">
           <div className="station-picker-current">
             <Radio size={16} />
-            <div><small>SELECTED AREA</small><strong>{locationLabel || 'Mangaluru, Karnataka, India'}</strong></div>
+            <div><small>SELECTED AREA</small><strong>{locationLabel || 'No location selected'}</strong></div>
           </div>
-          <label className="station-select-label" htmlFor="airmesh-station-select">Monitoring station</label>
-          <select id="airmesh-station-select" value={selectedId} disabled={busy || !stations.length} onChange={event => onChooseStation(event.target.value)}>
+          <label className="station-select-label" htmlFor={stationId}>Monitoring station</label>
+          <select id={stationId} value={selectedId} disabled={busy || !stations.length} onChange={event => onChooseStation(event.target.value)}>
             {!stations.length && <option value="">No stations found nearby</option>}
             {stations.map(station => (
               <option key={station.locationId} value={String(station.locationId)}>
@@ -82,7 +84,7 @@ export default function LocationStationPicker({ stationData, locationLabel, onCh
             ))}
           </select>
         </div>
-        <div className="location-picker-foot">
+        <div className="location-picker-foot" aria-live="polite">
           <span>{stations.length} stations checked</span>
           <span>OpenAQ measurements · OpenStreetMap search</span>
         </div>
