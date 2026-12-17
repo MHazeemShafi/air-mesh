@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Globe2, MapPin, Search, Radio } from 'lucide-react';
 
-export default function LocationStationPicker({ stationData, locationLabel, onChooseLocation, onChooseStation, busy }) {
+export default function LocationStationPicker({ stationData, locationLabel, onChooseLocation, onChooseStation, busy, selectedStationId }) {
   const [query, setQuery] = useState('');
   const [places, setPlaces] = useState([]);
   const [searching, setSearching] = useState(false);
@@ -27,7 +27,7 @@ export default function LocationStationPicker({ stationData, locationLabel, onCh
   }
 
   const stations = stationData?.stations || [];
-  const selectedId = stationData?.locationId ? String(stationData.locationId) : '';
+  const selectedId = selectedStationId || (stationData?.locationId ? String(stationData.locationId) : '');
 
   return (
     <section className="location-picker" aria-label="Choose a monitoring location and station">
