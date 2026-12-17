@@ -62,15 +62,13 @@ export default function Sidebar({
           NAVIGATION
         </div>
 
-        <nav className="side-nav" role="tablist" aria-label="Sections">
+        <nav className="side-nav" aria-label="Primary sections">
           {NAV_ITEMS.map(({ name, icon: Icon }) => (
             <button
               key={name}
               type="button"
               id={`tab-${name.toLowerCase().replace(/\s+/g, '-')}`}
-              role="tab"
-              aria-selected={activeTab === name}
-              aria-controls={`panel-${name.toLowerCase().replace(/\s+/g, '-')}`}
+              aria-current={activeTab === name ? 'page' : undefined}
               className={`nav-link ${activeTab === name ? 'active' : ''}`}
               onClick={() => changeTab(name)}
             >

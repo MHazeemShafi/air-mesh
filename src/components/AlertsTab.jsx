@@ -192,7 +192,7 @@ export default function AlertsTab({
     <div className="page-content" role="tabpanel" id="panel-alerts" aria-labelledby="tab-alerts">
       <section className="page-title">
         <span className="eyebrow">AIR QUALITY NOTIFICATIONS</span>
-        <h1>Stay in the loop.</h1>
+        <h1>Air-quality email alerts.</h1>
         <p>
           Choose which station measurements you want AirMesh to monitor
           and receive a daily email when your selected limits are exceeded.
@@ -293,10 +293,10 @@ export default function AlertsTab({
             </span>
 
             <div>
-              <strong>One scheduled check each day</strong>
+              <strong>Daily air-quality alert schedule</strong>
               <p>
                 AirMesh checks the latest eligible station readings once daily,
-                approximately around 9:00 AM IST. This is a daily summary, not an instant warning sirens system.
+                approximately around 9:00 AM IST. This is a scheduled daily summary, not an instant emergency warning service.
               </p>
             </div>
           </div>
@@ -386,7 +386,7 @@ export default function AlertsTab({
               >
                 {subscribeLoading
                   ? 'Sending confirmation...'
-                  : 'Subscribe and verify'}
+                  : 'Send verification email'}
                 <ArrowUpRight size={16} />
               </button>
 

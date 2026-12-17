@@ -497,6 +497,8 @@ export default function App() {
                 renderPollutantGrid={renderPollutantGrid}
                 stationData={stationData}
                 locationLabel={locationLabel}
+                onChooseLocation={place => { const center = { lat: place.latitude, lon: place.longitude, label: place.label }; searchCenterRef.current = center; setLocationLabel(place.label); fetchData({ center }); }}
+                onChooseStation={locationId => fetchData({ locationId })}
               />
             )}
 
@@ -507,11 +509,14 @@ export default function App() {
                 staleCount={staleCount}
                 invalidCount={invalidCount}
                 latestReading={latestReading}
+                locationLabel={locationLabel}
+                onChooseLocation={place => { const center = { lat: place.latitude, lon: place.longitude, label: place.label }; searchCenterRef.current = center; setLocationLabel(place.label); fetchData({ center }); }}
+                onChooseStation={locationId => fetchData({ locationId })}
               />
             )}
 
             {activeTab === 'Health guidance' && (
-              <HealthTab stationData={stationData} locationLabel={locationLabel} />
+              <HealthTab stationData={stationData} locationLabel={locationLabel} onChooseLocation={place => { const center = { lat: place.latitude, lon: place.longitude, label: place.label }; searchCenterRef.current = center; setLocationLabel(place.label); fetchData({ center }); }} onChooseStation={locationId => fetchData({ locationId })} />
             )}
 
             {activeTab === 'Email alerts' && (

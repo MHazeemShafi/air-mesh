@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Wind,
   MapPin,
   Maximize2,
   Minus,
   RotateCcw,
   Send,
-  Sparkles,
   Trash2,
   X
 } from 'lucide-react';
@@ -105,6 +103,35 @@ async function sendMessage(chatHistory, pageContext, siteContext) {
   }
 
   return data.answer;
+}
+
+function getMeshyMood(content = '') {
+  const text = String(content).toLowerCase();
+  if (/error|unavailable|failed|cannot access|not configured|stale|caution|warning/.test(text)) return 'alert';
+  if (/great|success|saved|subscribed|healthy|good news|all set|thank you/.test(text)) return 'happy';
+  if (/what this means|here is how|here's how|explained|step by step|\bpm2\.5\b/.test(text)) return 'explaining';
+  if (/why|which|unclear|not sure|could you clarify/.test(text)) return 'curious';
+  return 'friendly';
+}
+
+function MeshyMascot({ mood = 'friendly', className = '' }) {
+  return (
+    <span className={`meshy-mascot meshy-mascot--${mood} ${className}`} role="img" aria-label={`Meshy: ${mood}`}>
+      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <path className="meshy-leaf" d="M31 12C26 5 28 1 35 2c5 1 7 5 5 10-3 2-6 2-9 0Z" />
+        <path className="meshy-leaf meshy-leaf--second" d="M33 11C36 4 42 4 45 7c-1 5-5 8-12 6Z" />
+        <path className="meshy-stem" d="M33 13v5" />
+        <path className="meshy-ear" d="M10 26c-5 0-7 4-7 10s2 10 7 10h5V26h-5Zm44 0h-5v20h5c5 0 7-4 7-10s-2-10-7-10Z" />
+        <rect className="meshy-shell" x="9" y="15" width="46" height="39" rx="15" />
+        <rect className="meshy-face" x="15" y="22" width="34" height="25" rx="10" />
+        <path className="meshy-eye" d={mood === 'thinking' || mood === 'curious' ? "M23 32h3m12 0h3" : mood === 'alert' ? "M23 30l3 3m0-3-3 3m12-3 3 3m0-3-3 3" : "M22 32q2-5 4 0m12 0q2-5 4 0"} />
+        <path className="meshy-mouth" d={mood === 'alert' ? "M28 41q4-5 8 0" : mood === 'thinking' || mood === 'curious' ? "M29 40h6" : mood === 'explaining' ? "M27 39q5 5 10 0" : "M27 38q5 7 10 0"} />
+        <path className="meshy-body" d="M20 53q12-8 24 0l4 8H16l4-8Z" />
+        <path className="meshy-wave" d="M27 58q5-4 10 0" />
+        <circle className="meshy-ear-light" cx="10" cy="36" r="3" />
+      </svg>
+    </span>
+  );
 }
 
 function createMessage(role, content) {
@@ -264,7 +291,7 @@ export default function AIHelper({ pageContext, locationLabel, stationData, data
           <header className="ai-helper-header">
             <div className="ai-helper-brand">
               <span className="ai-helper-brand-icon" aria-hidden="true">
-                <Wind size={20} />
+                <MeshyMascot mood="friendly" />
               </span>
               <div>
                 <h2 id="ai-helper-title">AirMesh Assistant</h2>
@@ -322,7 +349,7 @@ export default function AIHelper({ pageContext, locationLabel, stationData, data
               <div className="ai-helper-messages" aria-live="polite">
                 <div className="ai-helper-welcome">
                   <span className="ai-helper-avatar" aria-hidden="true">
-                    <Sparkles size={16} />
+                    <MeshyMascot mood="happy" />
                   </span>
                   <div className="ai-helper-message-content">
                     <p>
@@ -357,7 +384,7 @@ export default function AIHelper({ pageContext, locationLabel, stationData, data
                   >
                     {message.role === 'assistant' && (
                       <span className="ai-helper-avatar" aria-hidden="true">
-                        <Sparkles size={15} />
+                        <MeshyMascot mood={getMeshyMood(message.content)} />
                       </span>
                     )}
                     <div className="ai-helper-message-content">
@@ -369,7 +396,7 @@ export default function AIHelper({ pageContext, locationLabel, stationData, data
                 {isLoading && (
                   <div className="ai-helper-message is-assistant">
                     <span className="ai-helper-avatar" aria-hidden="true">
-                      <Sparkles size={15} />
+                      <MeshyMascot mood="thinking" />
                     </span>
                     <div
                       className="ai-helper-typing"
@@ -384,7 +411,7 @@ export default function AIHelper({ pageContext, locationLabel, stationData, data
                 )}
 
                 {error && (
-                  <div className="ai-helper-error" role="alert">
+                  <div className="ai-helper-error" role="alert"><span className="ai-helper-error-mascot"><MeshyMascot mood="alert" /></span>
                     <p>{error}</p>
                     <button
                       type="button"
@@ -446,7 +473,7 @@ export default function AIHelper({ pageContext, locationLabel, stationData, data
           }
         }}
       >
-        <Sparkles size={18} aria-hidden="true" />
+        <MeshyMascot mood={isOpen ? "happy" : "friendly"} />
         <span>Ask AirMesh</span>
         {!isOpen && <span className="ai-helper-pill-dot" aria-hidden="true" />}
       </button>

@@ -2,16 +2,20 @@ import { MapPin } from 'lucide-react';
 import MapView from './MapView';
 import Accordion from './Accordion';
 import { formatTime } from '../utils/formatters';
+import LocationStationPicker from './LocationStationPicker';
 
 export default function StationTab({
   stationData,
   currentCount,
   staleCount,
   invalidCount,
-  latestReading
+  latestReading,
+  locationLabel,
+  onChooseLocation,
+  onChooseStation
 }) {
   return (
-    <div className="page-content" role="tabpanel" id="panel-station" aria-labelledby="tab-station">
+    <div className="page-content" id="panel-station">
       <section className="page-title">
         <span className="eyebrow">MONITORING NETWORK</span>
         <h1>Monitoring station.</h1>
@@ -19,6 +23,8 @@ export default function StationTab({
           Details, data freshness and geographic context for the selected reporting station.
         </p>
       </section>
+
+      <LocationStationPicker stationData={stationData} locationLabel={locationLabel} onChooseLocation={onChooseLocation} onChooseStation={onChooseStation} />
 
       <div className="station-detail-card">
         <div className="station-card-heading">

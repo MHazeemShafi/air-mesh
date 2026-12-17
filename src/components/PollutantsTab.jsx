@@ -1,6 +1,7 @@
 import { Info, MapPin } from 'lucide-react';
 import { POLLUTANTS, WEATHER } from '../constants';
 import { formatTime } from '../utils/formatters';
+import LocationStationPicker from './LocationStationPicker';
 
 export default function PollutantsTab({
   currentCount,
@@ -8,18 +9,22 @@ export default function PollutantsTab({
   freshness,
   renderPollutantGrid,
   stationData,
-  locationLabel
+  locationLabel,
+  onChooseLocation,
+  onChooseStation
 }) {
   const stationName = stationData?.station || 'No station selected';
   const sourceName = stationData?.source || stationData?.provider || 'Data source unavailable';
 
   return (
-    <div className="page-content" role="tabpanel" id="panel-pollutants" aria-labelledby="tab-pollutants">
+    <div className="page-content" id="panel-pollutants">
       <section className="page-title">
         <span className="eyebrow">SENSOR MEASUREMENTS</span>
         <h1>Explore the readings.</h1>
         <p>Individual observations from your selected monitoring station. Historical values remain labelled as stale and are not presented as current conditions.</p>
       </section>
+
+      <LocationStationPicker stationData={stationData} locationLabel={locationLabel} onChooseLocation={onChooseLocation} onChooseStation={onChooseStation} />
 
       <div className="measurement-context">
         <MapPin size={17} />

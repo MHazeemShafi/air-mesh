@@ -659,3 +659,48 @@
   .ai-helper-messages { padding: 12px 10px; }
   .ai-helper-message-content { max-width: calc(100% - 32px); }
 }
+
+
+/* Meshy — AirMesh's expressive companion. */
+.meshy-mascot {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: visible;
+  vertical-align: middle;
+  animation: meshy-float 3.4s ease-in-out infinite;
+}
+.meshy-mascot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.meshy-shell { fill: #F7FBFF; stroke: #163A5C; stroke-width: 2.4; }
+.meshy-face { fill: #102F55; stroke: #2D75B5; stroke-width: 1.4; }
+.meshy-eye, .meshy-mouth { fill: none; stroke: #DDF4FF; stroke-width: 2.7; stroke-linecap: round; stroke-linejoin: round; }
+.meshy-body { fill: #DCEEFF; stroke: #163A5C; stroke-width: 1.8; }
+.meshy-wave { fill: none; stroke: #2678B9; stroke-width: 2; stroke-linecap: round; }
+.meshy-leaf { fill: #57B9C6; stroke: #163A5C; stroke-width: 1.4; }
+.meshy-leaf--second { fill: #83D5C7; }
+.meshy-stem { fill: none; stroke: #163A5C; stroke-width: 1.5; stroke-linecap: round; }
+.meshy-ear { fill: #DCEEFF; stroke: #163A5C; stroke-width: 1.8; }
+.meshy-ear-light { fill: #47C5E5; stroke: #163A5C; stroke-width: 1; }
+.meshy-mascot--thinking .meshy-eye { transform: translateY(2px); }
+.meshy-mascot--thinking .meshy-leaf { transform: rotate(-12deg); transform-origin: 33px 12px; }
+.meshy-mascot--alert .meshy-face { fill: #18375B; }
+.meshy-mascot--alert .meshy-ear-light { fill: #E9A64B; }
+.meshy-mascot--happy .meshy-mouth { stroke-width: 3; }
+.ai-helper-brand-icon .meshy-mascot { width: 42px; height: 42px; }
+.ai-helper-avatar { width: 34px; height: 34px; padding: 1px; background: #EAF4FC; }
+.ai-helper-avatar .meshy-mascot { width: 31px; height: 31px; }
+.ai-helper-pill .meshy-mascot { width: 36px; height: 36px; margin-left: -5px; }
+.ai-helper-pill > .meshy-mascot { filter: drop-shadow(0 1px 1px rgba(0,0,0,.12)); }
+.ai-helper .ai-helper-message.is-assistant .ai-helper-message-content { animation: meshy-message-in 180ms ease-out; }
+.ai-helper .ai-helper-typing + .meshy-mascot { display: none; }
+@keyframes meshy-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes meshy-message-in { from { opacity: .75; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .meshy-mascot, .ai-helper .ai-helper-message.is-assistant .ai-helper-message-content { animation: none !important; }
+}
+
+.ai-helper-error { position: relative; margin-left: 42px; }
+.ai-helper-error-mascot { position: absolute; left: -40px; top: 5px; }
+.ai-helper-error-mascot .meshy-mascot { width: 34px; height: 34px; }

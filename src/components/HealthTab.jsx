@@ -1,17 +1,20 @@
 import { Clock, Cloud, HeartPulse, Info, Leaf, MapPin } from 'lucide-react';
+import LocationStationPicker from './LocationStationPicker';
 
-export default function HealthTab({ stationData, locationLabel }) {
+export default function HealthTab({ stationData, locationLabel, onChooseLocation, onChooseStation }) {
   const stationName = stationData?.station || 'No monitoring station selected';
   const selectedLocation = locationLabel || stationData?.locality || 'Selected area';
   const source = stationData?.source || stationData?.provider || 'Source unavailable';
 
   return (
-    <div className="page-content health-page" role="tabpanel" id="panel-health" aria-labelledby="tab-health">
+    <div className="page-content health-page" id="panel-health">
       <section className="page-title">
         <span className="eyebrow">ENVIRONMENT & WELLBEING</span>
         <h1>Understand your exposure.</h1>
         <p>Practical information for interpreting outdoor air-quality measurements. This is educational guidance, not a personal medical assessment.</p>
       </section>
+
+      <LocationStationPicker stationData={stationData} locationLabel={locationLabel} onChooseLocation={onChooseLocation} onChooseStation={onChooseStation} />
 
       <div className="health-context" aria-label="Selected monitoring context">
         <span className="health-context-icon"><MapPin size={17} /></span>
