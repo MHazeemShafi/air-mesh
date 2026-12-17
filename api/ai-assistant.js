@@ -12,9 +12,11 @@ AirMesh is an air quality monitoring platform that helps users
 understand air pollution and its potential impact on health.
 
 The project retrieves environmental observations from monitoring stations
-around Mangaluru through OpenAQ. The selected station may change when a
-nearby station has fresher measurements; always use the station and timestamps
-provided in the live context.
+through OpenAQ. The visitor can change the selected city, location and station.
+Always identify the selected location and station from the supplied current
+website context. Never silently assume the visitor is in Mangaluru if another
+location is selected. If the location context is absent, say that the selected
+location is not available to you and ask which location they mean.
 
 YOU CAN HELP WITH:
 - Explaining what AirMesh does
@@ -39,8 +41,14 @@ RULES:
 - Preserve measurement units and timestamps when discussing readings.
 - Readings marked stale are not current. Invalid readings are not usable measurements.
 - Never treat missing values as zero or calculate an official AQI.
-- If live context says readings are unavailable, clearly say current readings could
-  not be retrieved and direct the user to the AirMesh dashboard to try again.
+- Always use the selected location and station from the supplied website context,
+  even for ordinary questions about the dashboard.
+- When answering a live-data question, distinguish fresh readings from historical
+  readings. Never call stale observations current or describe unavailable data as zero.
+- If fresh readings are unavailable, state that clearly, include the selected station
+  and location, and only mention historical values as historical with their timestamps.
+- If the supplied context has no station, do not invent one; ask the visitor to select
+  a monitoring location using the dashboard location selector.
 - Do not claim to change email subscriptions or settings.
 - Never pretend to perform actions you cannot perform.
 - Do not diagnose medical conditions.
@@ -107,6 +115,46 @@ function getSafeTimestamp(value) {
   return typeof value === 'string' && Number.isFinite(Date.parse(value))
     ? value
     : null;
+}
+
+function normalizeClientContext(context) {
+  if (!context || typeof context !== 'object' || Array.isArray(context)) return null;
+  const safeList = (items, validity) => (Array.isArray(items) ? items : [])
+    .slice(0, 40)
+    .map(item => normalizeReading(item, validity))
+    .filter(Boolean);
+  const readings = safeList(context.readings, 'current');
+  const staleReadings = safeList(context.staleReadings, 'stale');
+  const invalidReadings = safeList(context.invalidReadings, 'invalid');
+  const coordinates = context.coordinates && typeof context.coordinates === 'object'
+    ? {
+        latitude: Number.isFinite(context.coordinates.latitude) ? context.coordinates.latitude : null,
+        longitude: Number.isFinite(context.coordinates.longitude) ? context.coordinates.longitude : null
+      }
+    : null;
+  return {
+    page: PAGE_CONTEXTS.has(context.page) ? context.page : null,
+    location: getSafeText(context.location, 180),
+    station: getSafeText(context.station, 180),
+    provider: getSafeText(context.provider, 80),
+    source: getSafeText(context.source, 80),
+    dataStatus: ['available', 'stale', 'unavailable', 'loading', 'error'].includes(context.dataStatus)
+      ? context.dataStatus
+      : 'unavailable',
+    fetchedAt: getSafeTimestamp(context.fetchedAt),
+    coordinates,
+    freshness: {
+      currentReadings: Number.isInteger(context.freshness?.currentReadings)
+        ? Math.max(0, Math.min(1000, context.freshness.currentReadings))
+        : readings.length,
+      staleReadings: Number.isInteger(context.freshness?.staleReadings)
+        ? Math.max(0, Math.min(1000, context.freshness.staleReadings))
+        : staleReadings.length
+    },
+    readings,
+    staleReadings,
+    invalidReadings
+  };
 }
 
 function normalizeReading(reading, validity) {
@@ -337,7 +385,7 @@ export default async function handler(req, res) {
     });
   }
 
-  const { messages, pageContext } = body;
+  const { messages, pageContext, siteContext } = body;
   if (!Array.isArray(messages) || messages.length === 0) {
     return res.status(400).json({
       code: 'INVALID_MESSAGES',
@@ -366,7 +414,8 @@ export default async function handler(req, res) {
   }
 
   try {
-    const liveContext = await getAirQualityContextIfNeeded(
+    const suppliedContext = normalizeClientContext(siteContext);
+    const liveContext = suppliedContext || await getAirQualityContextIfNeeded(
       validMessages.at(-1).content,
       ip
     );
