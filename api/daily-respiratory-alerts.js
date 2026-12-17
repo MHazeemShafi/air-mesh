@@ -179,7 +179,7 @@ export function findExceededThresholds(preference, readings) {
   return exceeded;
 }
 
-export function buildEmailHtml(exceeded, unsubscribeUrl, appUrl) {
+export function buildEmailHtml(exceeded, unsubscribeUrl, appUrl, station = {}) {
   const rows = exceeded.map(item => `
     <tr>
       <td style="padding:12px;border-bottom:1px solid #e5ebe5">
@@ -209,8 +209,8 @@ export function buildEmailHtml(exceeded, unsubscribeUrl, appUrl) {
 
         <p>
           The latest eligible measurements from
-          <strong>Kadri, Mangaluru - KSPCB</strong>
-          exceeded one or more thresholds in your notification settings.
+          <strong>${escapeHtml(station.stationName || 'Selected monitoring station')}</strong>
+          ${station.stationLocality ? `(${escapeHtml(station.stationLocality)})` : ''} exceeded one or more thresholds in your notification settings.
         </p>
 
         <div style="overflow-x:auto">
@@ -236,8 +236,7 @@ export function buildEmailHtml(exceeded, unsubscribeUrl, appUrl) {
         </p>
 
         <p style="font-size:13px;color:#647267">
-          Measurements are from the Kadri monitoring station and may
-          not represent conditions at your exact location.
+          Measurements are from your selected station${station.stationProvider ? ` (${escapeHtml(station.stationProvider)})` : ''}. Station measurements may not represent conditions at your exact location.
         </p>
 
         <p style="margin-top:24px">
@@ -283,34 +282,6 @@ export default async function handler(req, res) {
 
     const supabase = getSupabase();
 
-    const readingsResponse = await fetch(
-      `${appUrl.replace(/\/$/, '')}/api/air-quality`,
-      {
-        headers: {
-          Accept: 'application/json',
-          'Cache-Control': 'no-cache'
-        }
-      }
-    );
-
-    if (!readingsResponse.ok) {
-      throw new Error(
-        `Air-quality API returned HTTP ${readingsResponse.status}.`
-      );
-    }
-
-    const payload = await readingsResponse.json();
-    const readings = getCurrentReadings(payload);
-
-    if (Object.keys(readings).length === 0) {
-      return res.status(200).json({
-        message: 'No fresh supported pollutant readings. No emails sent.',
-        sent: 0,
-        skipped: 0,
-        failed: 0
-      });
-    }
-
     const today = getIndiaDate();
 
     const { data: preferences, error: preferencesError } =
@@ -323,6 +294,13 @@ export default async function handler(req, res) {
           pollutants,
           thresholds,
           frequency,
+          location_id,
+          station_name,
+          station_provider,
+          station_locality,
+          station_latitude,
+          station_longitude,
+          location_label,
           last_notification_date
         `)
         .eq('enabled', true);
@@ -362,6 +340,7 @@ export default async function handler(req, res) {
     let sent = 0;
     let skipped = 0;
     let failed = 0;
+    const stationReadingCache = new Map();
 
     for (const preference of preferences) {
       const subscriber = subscriberMap.get(
@@ -376,15 +355,50 @@ export default async function handler(req, res) {
         continue;
       }
 
-      const exceeded = findExceededThresholds(
-        preference,
-        readings
-      );
-
-      if (exceeded.length === 0) {
+      const stationId = Number(preference.location_id || 44513);
+      const stationLatitude = Number(preference.station_latitude ?? 12.889);
+      const stationLongitude = Number(preference.station_longitude ?? 74.842);
+      if (!Number.isInteger(stationId) || stationId <= 0 || !Number.isFinite(stationLatitude) || !Number.isFinite(stationLongitude)) {
         skipped++;
+        console.warn('Skipping alert with invalid saved station:', preference.subscriber_id);
         continue;
       }
+
+      const cacheKey = `${stationId}:${stationLatitude}:${stationLongitude}`;
+      try {
+        if (!stationReadingCache.has(cacheKey)) {
+          stationReadingCache.set(cacheKey, (async () => {
+            const url = new URL('/api/air-quality', appUrl);
+            url.searchParams.set('lat', String(stationLatitude));
+            url.searchParams.set('lon', String(stationLongitude));
+            url.searchParams.set('radius', '25000');
+            url.searchParams.set('locationId', String(stationId));
+            const response = await fetch(url, {
+              headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' }
+            });
+            if (!response.ok) throw new Error(`Air-quality API returned HTTP ${response.status}.`);
+            const payload = await response.json();
+            if (Number(payload.locationId) !== stationId) throw new Error('The saved station is no longer available in the nearby station results.');
+            return { payload, readings: getCurrentReadings(payload) };
+          })());
+        }
+        const stationResult = await stationReadingCache.get(cacheKey);
+        const readings = stationResult.readings;
+        if (Object.keys(readings).length === 0) {
+          skipped++;
+          continue;
+        }
+        const exceeded = findExceededThresholds(preference, readings);
+        if (exceeded.length === 0) {
+          skipped++;
+          continue;
+        }
+
+        const station = {
+          stationName: preference.station_name || stationResult.payload.station || 'Selected monitoring station',
+          stationProvider: preference.station_provider || stationResult.payload.provider || 'OpenAQ',
+          stationLocality: preference.station_locality || preference.location_label || ''
+        };
 
       const sig = generateUnsubscribeSignature(subscriber.id);
       const unsubscribeUrl = `${appUrl.replace(/\/$/, '')}/api/unsubscribe?id=${subscriber.id}&sig=${sig}`;
@@ -393,10 +407,12 @@ export default async function handler(req, res) {
         await sendBrevoEmail({
           to: subscriber.email,
           subject: 'AirMesh: Your selected air-quality threshold was exceeded',
-          htmlContent: buildEmailHtml(exceeded, unsubscribeUrl, appUrl),
+          htmlContent: buildEmailHtml(exceeded, unsubscribeUrl, appUrl, station),
           textContent: [
             'AirMesh daily air-quality notification',
             '',
+            `Station: ${station.stationName}${station.stationLocality ? `, ${station.stationLocality}` : ''}`,
+            `Provider: ${station.stationProvider}`,
             'One or more of your selected thresholds were exceeded.',
             '',
             ...exceeded.map(item =>
@@ -437,6 +453,10 @@ export default async function handler(req, res) {
           subscriber.id,
           emailOrUpdateError
         );
+      } catch (stationError) {
+        skipped++;
+        stationReadingCache.delete(cacheKey);
+        console.warn('AirMesh station alert check skipped:', stationId, stationError.message);
       }
     }
 
