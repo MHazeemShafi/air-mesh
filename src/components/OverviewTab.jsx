@@ -73,7 +73,7 @@ export default function OverviewTab({
           <div className="hero-reading">
             <div className="reading-heading">
               <span className="reading-indicator" />
-              LATEST PM2.5 MEASUREMENT
+              {status === 'stale' ? 'LATEST AVAILABLE PM2.5' : 'LATEST PM2.5 MEASUREMENT'}
             </div>
 
             <div className="hero-reading-number">
@@ -89,7 +89,7 @@ export default function OverviewTab({
             )}
 
             <div className="reading-meta">
-              <span>Reported measurement</span>
+              <span>{pm25?.isStale ? 'Historical measurement' : 'Reported measurement'}</span>
               <span className={`freshness-label ${freshness.toLowerCase().replaceAll(' ', '-')}`}>
                 {freshness}
               </span>
@@ -209,7 +209,7 @@ export default function OverviewTab({
           <div>
             <span className="eyebrow">01 / LIVE MONITORING</span>
             <h2>What is the air reporting?</h2>
-            <p>{STATION.name}</p>
+            <p>{stationData?.station || STATION.name}</p>
           </div>
 
           <button
@@ -247,14 +247,24 @@ export default function OverviewTab({
           </div>
         )}
 
-        {status === 'unavailable' && (
+        {status === 'stale' && (
           <div className="notice-card" role="status">
             <AlertTriangle size={20} />
-            No sufficiently recent sensor readings are available from the station.
+            <div>
+              <strong>Showing last available observations — not live conditions</strong>
+              <p>These are genuine OpenAQ measurements, but they are older than 24 hours. Check each timestamp before interpreting the values.</p>
+            </div>
           </div>
         )}
 
-        {status === 'available' && (
+        {status === 'unavailable' && (
+          <div className="notice-card" role="status">
+            <AlertTriangle size={20} />
+            No valid OpenAQ measurements are currently available from nearby stations.
+          </div>
+        )}
+
+        {(status === 'available' || status === 'stale') && (
           <>
             <div className="measurement-feature">
               <div className="measurement-feature-top">
@@ -341,12 +351,12 @@ export default function OverviewTab({
             </span>
           </div>
 
-          <MapView />
+          <MapView stationData={stationData} />
 
           <div className="map-footer">
             <span>
               <MapPin size={13} />
-              {STATION.lat}, {STATION.lng}
+              {stationData?.coordinates?.latitude ?? STATION.lat}, {stationData?.coordinates?.longitude ?? STATION.lng}
             </span>
             <span>Map data © OpenStreetMap contributors</span>
           </div>
