@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { Globe2, MapPin, Search, Radio, ChevronDown } from 'lucide-react';
 
-export default function LocationStationPicker({ stationData, locationLabel, onChooseLocation, onChooseStation, busy, selectedStationId }) {
+export default function LocationStationPicker({ stationData, locationLabel, onChooseLocation, onChooseStation, busy, selectedStationId, savedStation }) {
   const searchId = useId();
   const stationId = useId();
   const [query, setQuery] = useState('');
@@ -28,10 +28,14 @@ export default function LocationStationPicker({ stationData, locationLabel, onCh
     }
   }
 
-  const stations = stationData?.stations || [];
+  const availableStations = stationData?.stations || [];
+  const stations = savedStation && !availableStations.some(item => String(item.locationId) === String(savedStation.locationId))
+    ? [savedStation, ...availableStations]
+    : availableStations;
   const selectedId = selectedStationId || (stationData?.locationId ? String(stationData.locationId) : '');
   const selectedStation = stations.find(item => String(item.locationId) === String(selectedId));
   const currentName = selectedStation?.station || stationData?.station || 'Choose a monitoring station';
+  const currentLocation = selectedStation?.locationLabel || selectedStation?.locality || locationLabel || 'No location selected';
 
   return (
     <details className="location-picker">
@@ -39,7 +43,7 @@ export default function LocationStationPicker({ stationData, locationLabel, onCh
         <span className="location-picker-summary-icon"><Globe2 size={18} /></span>
         <span className="location-picker-summary-copy">
           <strong>Monitoring location</strong>
-          <small>{locationLabel || 'No location selected'} · {currentName}</small>
+          <small>{currentLocation} · {currentName}</small>
         </span>
         <span className="location-picker-summary-action">Change location <ChevronDown size={16} /></span>
       </summary>
@@ -72,7 +76,7 @@ export default function LocationStationPicker({ stationData, locationLabel, onCh
         <div className="station-picker-row">
           <div className="station-picker-current">
             <Radio size={16} />
-            <div><small>SELECTED AREA</small><strong>{locationLabel || 'No location selected'}</strong></div>
+            <div><small>SELECTED AREA</small><strong>{currentLocation}</strong></div>
           </div>
           <label className="station-select-label" htmlFor={stationId}>Monitoring station</label>
           <select id={stationId} value={selectedId} disabled={busy || !stations.length} onChange={event => onChooseStation(event.target.value)}>
