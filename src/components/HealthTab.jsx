@@ -1,20 +1,29 @@
-import { Clock, Cloud, HeartPulse, Info, Leaf } from 'lucide-react';
+import { Clock, Cloud, HeartPulse, Info, Leaf, MapPin } from 'lucide-react';
 
 export default function HealthTab({ stationData, locationLabel }) {
   const stationName = stationData?.station || 'No monitoring station selected';
   const selectedLocation = locationLabel || stationData?.locality || 'Selected area';
-  const source = stationData?.source || stationData?.provider || 'AirMesh data source';
+  const source = stationData?.source || stationData?.provider || 'Source unavailable';
 
   return (
-    <div className="page-content" role="tabpanel" id="panel-health" aria-labelledby="tab-health">
+    <div className="page-content health-page" role="tabpanel" id="panel-health" aria-labelledby="tab-health">
       <section className="page-title">
         <span className="eyebrow">ENVIRONMENT & WELLBEING</span>
         <h1>Understand your exposure.</h1>
         <p>Practical information for interpreting outdoor air-quality measurements. This is educational guidance, not a personal medical assessment.</p>
       </section>
 
+      <div className="health-context" aria-label="Selected monitoring context">
+        <span className="health-context-icon"><MapPin size={17} /></span>
+        <div>
+          <span className="eyebrow">YOUR SELECTED MONITORING AREA</span>
+          <strong>{selectedLocation}</strong>
+          <small>{stationName} · {source}</small>
+        </div>
+      </div>
+
       <div className="guidance-intro">
-        <div className="guidance-intro-icon"><Leaf size={25} /></div>
+        <div className="guidance-intro-icon"><Leaf size={24} /></div>
         <div>
           <span className="eyebrow">A MORE INFORMED APPROACH</span>
           <h2>Air quality can affect people differently.</h2>
@@ -32,17 +41,17 @@ export default function HealthTab({ stationData, locationLabel }) {
         </div>
         <div className="guidance-grid">
           <article className="guidance-card">
-            <span className="guidance-card-icon"><Cloud size={20} /></span>
+            <span className="guidance-card-icon"><Cloud size={19} /></span>
             <h3>Fine particles</h3>
             <p>PM2.5 describes airborne particles 2.5 micrometres wide or smaller. They can travel deep into the respiratory system.</p>
           </article>
           <article className="guidance-card">
-            <span className="guidance-card-icon"><HeartPulse size={20} /></span>
+            <span className="guidance-card-icon"><HeartPulse size={19} /></span>
             <h3>Individual sensitivity</h3>
             <p>Some people are more sensitive to pollution. Personal health needs and professional medical advice should guide decisions.</p>
           </article>
           <article className="guidance-card">
-            <span className="guidance-card-icon"><Clock size={20} /></span>
+            <span className="guidance-card-icon"><Clock size={19} /></span>
             <h3>Measurement time</h3>
             <p>Check when the sensor recorded a value. A delayed observation may not represent current outdoor conditions.</p>
           </article>
@@ -54,7 +63,7 @@ export default function HealthTab({ stationData, locationLabel }) {
           <div>
             <span className="eyebrow">02 / PRACTICAL AWARENESS</span>
             <h2>How to read the information</h2>
-            <p>Keep these checks in mind when reviewing local measurements.</p>
+            <p>Use these checks when reviewing local measurements.</p>
           </div>
         </div>
         <div className="guidance-list">
@@ -65,12 +74,10 @@ export default function HealthTab({ stationData, locationLabel }) {
         </div>
       </section>
 
-      <div className="info-note">
+      <div className="info-note health-disclaimer">
         <Info size={18} />
         <p>
-          <strong>Selected monitoring context:</strong> {stationName} · {selectedLocation} · {source}.
-          These measurements represent the selected outdoor monitoring station, not every street, neighbourhood or indoor environment nearby.
-          AirMesh does not diagnose, predict or treat health conditions.
+          Measurements shown here come from <strong>{stationName}</strong> in <strong>{selectedLocation}</strong>. A monitoring station represents its own sampling location, not every street, neighbourhood or indoor environment. AirMesh does not diagnose, predict or treat health conditions.
         </p>
       </div>
     </div>
