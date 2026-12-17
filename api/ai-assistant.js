@@ -199,7 +199,7 @@ function normalizeReading(reading, validity) {
 function getUnavailableLiveContext() {
   return {
     status: 'unavailable',
-    location: 'Mangaluru region, Karnataka, India',
+    location: null,
     message: 'Current station readings could not be retrieved.'
   };
 }
@@ -322,7 +322,7 @@ async function getAirQualityContextIfNeeded(question, clientIp) {
       status: data.dataStatus === 'available' && readings.length > 0
         ? 'available'
         : 'unavailable',
-      location: getSafeText(data.station, 160) || 'Mangaluru region, Karnataka, India',
+      location: getSafeText(data.locality, 160),
       station: getSafeText(data.station, 160),
       provider: getSafeText(data.provider),
       source: getSafeText(data.source),
