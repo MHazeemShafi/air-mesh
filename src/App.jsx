@@ -542,7 +542,6 @@ export default function App() {
                 settingsRequestLoading={settingsRequestLoading}
                 settingsRequestStatus={settingsRequestStatus}
                 handleRequestSettings={handleRequestSettings}
-                stationOptions={stationData?.stations || []}
                 selectedStationId={alertStationId || (stationData?.locationId ? String(stationData.locationId) : '')}
                 savedStation={alertStationMeta}
                 alertLocationLabel={locationLabel}
