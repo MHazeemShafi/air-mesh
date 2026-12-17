@@ -1,299 +1,97 @@
 import { checkRateLimit, getClientIp } from './_rate-limit.js';
 
-const ORIGIN = { latitude: 12.889, longitude: 74.842 };
-const ORIGINAL_LOCATION_ID = 44513;
-const SEARCH_RADIUS_METERS = 25000;
-const MAX_AGE_HOURS = 24;
-const FUTURE_TOLERANCE_MINUTES = 5;
-const MAX_STATIONS_TO_CHECK = 8;
+const DEFAULT = { lat: 12.889, lon: 74.842, id: 44513 };
+const MAX_AGE = 24 * 60 * 60 * 1000;
+const validTime = value => Number.isFinite(Date.parse(value ?? '')) ? Date.parse(value) : null;
+const sensorsOf = location => Array.isArray(location?.sensors) ? location.sensors : [];
 
-function validTimestamp(value) {
-  const timestamp = Date.parse(value ?? '');
-  return Number.isFinite(timestamp) ? timestamp : null;
-}
-
-function getLocationSensors(location) {
-  return Array.isArray(location?.sensors) ? location.sensors : [];
-}
-
-function getLatestTime(location) {
-  return validTimestamp(location?.datetimeLast?.utc);
-}
-
-function distanceMeters(a, b) {
-  const radians = value => value * Math.PI / 180;
-  const dLat = radians(b.latitude - a.latitude);
-  const dLon = radians(b.longitude - a.longitude);
-  const lat1 = radians(a.latitude);
-  const lat2 = radians(b.latitude);
-  const h = Math.sin(dLat / 2) ** 2 +
-    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+function distance(a, b) {
+  const rad = n => n * Math.PI / 180;
+  const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
   return 6371000 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
 }
-
-function classifyLocation(location) {
-  const coordinates = location?.coordinates;
-  const distance = coordinates?.latitude != null && coordinates?.longitude != null
-    ? distanceMeters(ORIGIN, coordinates)
-    : null;
-
-  return {
-    ...location,
-    distanceMeters: distance,
-    sensors: getLocationSensors(location)
-  };
-}
-
-function parseLocationReadings(location, latestData, now) {
-  const sensorMap = new Map(
-    getLocationSensors(location).map(sensor => [
-      sensor.id,
-      {
-        parameter: sensor.parameter?.name?.toLowerCase() ?? 'unknown',
-        unit: sensor.parameter?.units ?? null
-      }
-    ])
-  );
-
-  const readings = [];
-  const staleReadings = [];
-  const invalidReadings = [];
-  const maxAgeMs = MAX_AGE_HOURS * 60 * 60 * 1000;
-  const futureToleranceMs = FUTURE_TOLERANCE_MINUTES * 60 * 1000;
-
-  for (const item of latestData?.results ?? []) {
-    const sensor = sensorMap.get(item.sensorsId);
-    const reading = {
-      parameter: sensor?.parameter ?? 'unknown',
-      value: item.value,
-      unit: sensor?.unit ?? null,
-      time: item.datetime?.utc ?? null,
-      sensorId: item.sensorsId
-    };
-
-    if (typeof item.value !== 'number' || !Number.isFinite(item.value) || item.value < 0) {
-      invalidReadings.push({ ...reading, reason: 'Invalid or negative sensor value' });
-      continue;
-    }
-
-    const timestamp = validTimestamp(reading.time);
-    if (timestamp === null) {
-      invalidReadings.push({ ...reading, reason: 'Missing or invalid timestamp' });
-      continue;
-    }
-
-    if (timestamp > now + futureToleranceMs) {
-      invalidReadings.push({ ...reading, reason: 'Future timestamp' });
-      continue;
-    }
-
-    if (now - timestamp > maxAgeMs) {
-      staleReadings.push({ ...reading, reason: 'Reading older than 24 hours' });
-      continue;
-    }
-
-    readings.push(reading);
-  }
-
-  readings.sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
-  staleReadings.sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
-
-  return { readings, staleReadings, invalidReadings };
-}
-
-async function fetchJson(url, headers) {
-  const response = await fetch(url, {
-    headers,
-    signal: AbortSignal.timeout(9000)
-  });
-
-  if (!response.ok) {
-    const error = new Error(`OpenAQ request failed: ${response.status}`);
-    error.status = response.status;
-    throw error;
-  }
-
+async function json(url, headers) {
+  const response = await fetch(url, { headers, signal: AbortSignal.timeout(9000) });
+  if (!response.ok) { const error = new Error(`OpenAQ HTTP ${response.status}`); error.status = response.status; throw error; }
   return response.json();
 }
-
-async function fetchStationData(location, headers, now) {
-  const locationId = location.id;
-  const [detailData, latestData] = await Promise.all([
-    location.sensors?.length
-      ? Promise.resolve({ results: [location] })
-      : fetchJson(`https://api.openaq.org/v3/locations/${locationId}`, headers),
-    fetchJson(`https://api.openaq.org/v3/locations/${locationId}/latest?limit=100`, headers)
-  ]);
-
-  const details = detailData.results?.[0] ?? location;
-  const classified = classifyLocation({
-    ...details,
-    distance: location.distance ?? details.distance,
-    distanceMeters: location.distanceMeters ?? details.distanceMeters
-  });
-  const parsed = parseLocationReadings(classified, latestData, now);
-  const newest = [...parsed.readings, ...parsed.staleReadings]
-    .reduce((value, item) => Math.max(value, Date.parse(item.time)), 0);
-
-  return {
-    location: classified,
-    ...parsed,
-    newest
-  };
+function parse(location, latest, now) {
+  const sensorMap = new Map(sensorsOf(location).map(s => [s.id, { parameter: s.parameter?.name?.toLowerCase() ?? 'unknown', unit: s.parameter?.units ?? null }]));
+  const readings = [], staleReadings = [], invalidReadings = [];
+  for (const item of latest?.results ?? []) {
+    const sensor = sensorMap.get(item.sensorsId);
+    const r = { parameter: sensor?.parameter ?? 'unknown', value: item.value, unit: sensor?.unit ?? null, time: item.datetime?.utc ?? null, sensorId: item.sensorsId };
+    const time = validTime(r.time);
+    if (typeof r.value !== 'number' || !Number.isFinite(r.value) || r.value < 0 || time === null || time > now + 300000) {
+      invalidReadings.push({ ...r, reason: 'Invalid value or timestamp' });
+    } else if (now - time > MAX_AGE) staleReadings.push({ ...r, reason: 'Reading older than 24 hours' });
+    else readings.push(r);
+  }
+  readings.sort((a,b) => Date.parse(b.time)-Date.parse(a.time));
+  staleReadings.sort((a,b) => Date.parse(b.time)-Date.parse(a.time));
+  return { readings, staleReadings, invalidReadings };
+}
+async function inspect(location, headers, now, origin) {
+  const detail = sensorsOf(location).length ? location : (await json(`https://api.openaq.org/v3/locations/${location.id}`, headers)).results?.[0] ?? location;
+  const latest = await json(`https://api.openaq.org/v3/locations/${detail.id}/latest?limit=100`, headers);
+  const parsed = parse(detail, latest, now);
+  const coords = detail.coordinates ?? {};
+  const metres = coords.latitude == null || coords.longitude == null ? null : distance(origin, { lat: coords.latitude, lon: coords.longitude });
+  const newest = [...parsed.readings, ...parsed.staleReadings].reduce((n,r) => Math.max(n, Date.parse(r.time)), 0);
+  return { location: detail, distanceMeters: metres, newest, ...parsed };
+}
+const statusOf = s => s.readings.length ? 'available' : s.staleReadings.length ? 'stale' : 'unavailable';
+function score(s) {
+  const all = [...s.readings, ...s.staleReadings];
+  const has = (items, p) => items.some(r => r.parameter === p) ? 1 : 0;
+  return [has(s.readings,'pm25'),has(s.readings,'pm10'),has(all,'pm25'),has(all,'pm10'),s.readings.length,s.newest,-(s.distanceMeters ?? Infinity)];
+}
+function better(a,b) { const x=score(a), y=score(b); for(let i=0;i<x.length;i++) if(x[i]!==y[i]) return x[i]>y[i]; return false; }
+function summary(s) {
+  const all=[...s.readings,...s.staleReadings], p=all.find(r=>r.parameter==='pm25') ?? null;
+  return { locationId:s.location.id, station:s.location.name ?? 'Unnamed station', locality:s.location.locality ?? null, provider:s.location.provider?.name ?? 'Unknown', coordinates:s.location.coordinates ?? null, distanceMeters:s.distanceMeters, dataStatus:statusOf(s), currentReadings:s.readings.length, staleReadings:s.staleReadings.length, latestMeasurement:s.newest ? new Date(s.newest).toISOString() : null, pm25:p };
 }
 
-function stationScore(station) {
-  // Prefer stations with the greatest number of fresh readings.
-  // Break ties using recency, then proximity to Kadri.
-  const allReadings = [...station.readings, ...station.staleReadings];
-  const freshPm25 = station.readings.some(reading => reading.parameter === 'pm25') ? 1 : 0;
-  const freshPm10 = station.readings.some(reading => reading.parameter === 'pm10') ? 1 : 0;
-  const hasPm25 = allReadings.some(reading => reading.parameter === 'pm25') ? 1 : 0;
-  const hasPm10 = allReadings.some(reading => reading.parameter === 'pm10') ? 1 : 0;
-  return [
-    freshPm25,
-    freshPm10,
-    hasPm25,
-    hasPm10,
-    station.readings.length,
-    station.newest,
-    -(station.location.distanceMeters ?? Number.MAX_SAFE_INTEGER)
-  ];
-}
-
-function isBetterStation(candidate, current) {
-  const a = stationScore(candidate);
-  const b = stationScore(current);
-  for (let i = 0; i < a.length; i += 1) {
-    if (a[i] !== b[i]) return a[i] > b[i];
-  }
-  return false;
-}
-
-export default async function handler(req, res) {
-  if (req.method !== 'GET') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-
-  const ip = getClientIp(req);
-  if (!checkRateLimit(`air-quality:${ip}`, 30, 60 * 1000)) {
-    return res.status(429).json({
-      error: 'Rate limit exceeded. Please wait a minute before requesting data again.'
-    });
-  }
-
-  const apiKey = process.env.OPENAQ_API_KEY;
-  if (!apiKey) {
-    return res.status(500).json({ error: 'OpenAQ API key is not configured' });
-  }
-
-  const headers = {
-    'X-API-Key': apiKey,
-    Accept: 'application/json'
-  };
-  const now = Date.now();
-
+export default async function handler(req,res) {
+  if(req.method!=='GET') return res.status(405).json({error:'Method not allowed'});
+  const ip=getClientIp(req);
+  if(!checkRateLimit(`air-quality:${ip}`,30,60000)) return res.status(429).json({error:'Rate limit exceeded'});
+  const key=process.env.OPENAQ_API_KEY;
+  if(!key) return res.status(500).json({error:'OpenAQ API key is not configured'});
+  const lat=req.query?.lat===undefined?DEFAULT.lat:Number(req.query.lat);
+  const lon=req.query?.lon===undefined?DEFAULT.lon:Number(req.query.lon);
+  const radius=req.query?.radius===undefined?25000:Number(req.query.radius);
+  const requestedId=req.query?.locationId?Number(req.query.locationId):null;
+  if(!Number.isFinite(lat)||lat < -90||lat>90||!Number.isFinite(lon)||lon < -180||lon>180) return res.status(400).json({error:'Invalid coordinates'});
+  if(!Number.isInteger(radius)||radius<1000||radius>25000) return res.status(400).json({error:'Radius must be between 1,000 and 25,000 metres'});
+  const origin={lat,lon}, headers={'X-API-Key':key,Accept:'application/json'}, now=Date.now();
   try {
-    // Discover nearby OpenAQ locations instead of relying only on Kadri (44513).
-    const [nearbyResult, originalResult] = await Promise.allSettled([
-      fetchJson(
-        `https://api.openaq.org/v3/locations?coordinates=${ORIGIN.latitude},${ORIGIN.longitude}&radius=${SEARCH_RADIUS_METERS}&iso=IN&limit=100`,
-        headers
-      ),
-      fetchJson(`https://api.openaq.org/v3/locations/${ORIGINAL_LOCATION_ID}`, headers)
-    ]);
-
-    // Keep the original Kadri station as a fallback if nearby discovery fails.
-    const nearbyData = nearbyResult.status === 'fulfilled'
-      ? nearbyResult.value
-      : { results: [] };
-    const originalData = originalResult.status === 'fulfilled'
-      ? originalResult.value
-      : { results: [] };
-    const original = originalData.results?.[0];
-    const discovered = (nearbyData.results ?? []).map(classifyLocation);
-
-    if (!original && discovered.length === 0) {
-      throw new Error('OpenAQ station discovery and Kadri fallback both failed');
+    const nearby=await json(`https://api.openaq.org/v3/locations?coordinates=${lat},${lon}&radius=${radius}&limit=100`,headers);
+    const map=new Map((nearby.results??[]).filter(x=>x.id&&sensorsOf(x).length).map(x=>[x.id,x]));
+    if(req.query?.lat===undefined&&req.query?.lon===undefined&&!map.has(DEFAULT.id)) {
+      const fallback=await json(`https://api.openaq.org/v3/locations/${DEFAULT.id}`,headers).catch(()=>null);
+      if(fallback?.results?.[0]) map.set(DEFAULT.id,fallback.results[0]);
     }
-    const allLocations = new Map();
-
-    if (original) allLocations.set(original.id, classifyLocation(original));
-    for (const location of discovered) {
-      if (location.id != null && getLocationSensors(location).length > 0) {
-        allLocations.set(location.id, location);
-      }
-    }
-
-    const candidates = [...allLocations.values()]
-      .filter(location => getLocationSensors(location).length > 0)
-      .sort((a, b) => {
-        const timeDifference = (getLatestTime(b) ?? 0) - (getLatestTime(a) ?? 0);
-        return timeDifference || (a.distanceMeters ?? Infinity) - (b.distanceMeters ?? Infinity);
-      })
-      .slice(0, MAX_STATIONS_TO_CHECK);
-
-    const results = await Promise.allSettled(
-      candidates.map(location => fetchStationData(location, headers, now))
-    );
-
-    const stations = results
-      .filter(result => result.status === 'fulfilled')
-      .map(result => result.value);
-
-    if (!stations.length) {
-      console.error('OpenAQ: no nearby station latest-data requests succeeded');
-      return res.status(502).json({
-        error: 'Unable to retrieve measurements from nearby OpenAQ stations',
-        source: 'OpenAQ',
-        fetchedAt: new Date(now).toISOString()
-      });
-    }
-
-    let selected = stations[0];
-    for (const station of stations.slice(1)) {
-      if (isBetterStation(station, selected)) selected = station;
-    }
-
-    const location = selected.location;
-    const dataStatus = selected.readings.length > 0
-      ? 'available'
-      : selected.staleReadings.length > 0
-        ? 'stale'
-        : 'unavailable';
-
-    res.setHeader('Cache-Control', 's-maxage=120, stale-while-revalidate=300');
-
+    const candidates=[...map.values()].sort((a,b)=>(validTime(b.datetimeLast?.utc)??0)-(validTime(a.datetimeLast?.utc)??0)).slice(0,12);
+    const results=await Promise.allSettled(candidates.map(x=>inspect(x,headers,now,origin)));
+    const stations=results.filter(x=>x.status==='fulfilled').map(x=>x.value);
+    if(!stations.length) return res.status(200).json({station:null,source:'OpenAQ',fetchedAt:new Date(now).toISOString(),dataStatus:'unavailable',freshness:{maximumAgeHours:24,currentReadings:0,staleReadings:0,invalidReadings:0},readings:[],staleReadings:[],invalidReadings:[],stations:[],stationsDiscovered:nearby.results?.length??0});
+    let selected=requestedId?stations.find(x=>x.location.id===requestedId):null;
+    if(!selected) { selected=stations[0]; for(const s of stations.slice(1)) if(better(s,selected)) selected=s; }
+    const loc=selected.location;
+    res.setHeader('Cache-Control','s-maxage=90, stale-while-revalidate=180');
     return res.status(200).json({
-      station: location.name ?? 'Unknown monitoring station',
-      provider: location.provider?.name ?? 'Unknown',
-      source: 'OpenAQ',
-      locationId: location.id,
-      coordinates: location.coordinates ?? null,
-      distanceMeters: location.distanceMeters ?? null,
-      stationsChecked: stations.length,
-      stationsDiscovered: discovered.length,
-      fetchedAt: new Date(now).toISOString(),
-      dataStatus,
-      freshness: {
-        maximumAgeHours: MAX_AGE_HOURS,
-        currentReadings: selected.readings.length,
-        staleReadings: selected.staleReadings.length,
-        invalidReadings: selected.invalidReadings.length
-      },
-      readings: selected.readings,
-      staleReadings: selected.staleReadings,
-      invalidReadings: selected.invalidReadings
+      station:loc.name??'Unknown monitoring station',provider:loc.provider?.name??'Unknown',source:'OpenAQ',
+      locationId:loc.id,coordinates:loc.coordinates??null,distanceMeters:selected.distanceMeters,
+      searchCenter:{latitude:lat,longitude:lon},searchRadiusMeters:radius,stationsDiscovered:nearby.results?.length??0,
+      stationsChecked:stations.length,stations:stations.map(summary).sort((a,b)=>(a.distanceMeters??Infinity)-(b.distanceMeters??Infinity)),
+      fetchedAt:new Date(now).toISOString(),dataStatus:statusOf(selected),
+      freshness:{maximumAgeHours:24,currentReadings:selected.readings.length,staleReadings:selected.staleReadings.length,invalidReadings:selected.invalidReadings.length},
+      readings:selected.readings,staleReadings:selected.staleReadings,invalidReadings:selected.invalidReadings
     });
-  } catch (error) {
-    console.error('Air quality API error:', {
-      message: error.message,
-      status: error.status ?? null
-    });
-
-    return res.status(502).json({
-      error: 'Failed to retrieve air-quality data from OpenAQ',
-      detail: error.status ? `OpenAQ returned HTTP ${error.status}` : 'Network or timeout error'
-    });
+  } catch(error) {
+    console.error('Air quality API error:',error.message);
+    return res.status(502).json({error:'Failed to retrieve air-quality data from OpenAQ',detail:error.status?`OpenAQ HTTP ${error.status}`:'Network or timeout error'});
   }
 }
