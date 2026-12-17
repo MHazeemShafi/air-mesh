@@ -372,7 +372,7 @@ export default function App() {
       {items.map(item => {
         const reading = getReading(readings, item.id);
         const Icon = item.icon;
-        const airInfo = getPollutantAirInfo(item.id, reading);
+        const airInfo = reading?.isStale ? null : getPollutantAirInfo(item.id, reading);
 
         if (item.id === 'temperature' || item.id === 'relativehumidity' || item.id === 'wind_speed' || item.id === 'wind_direction') {
           return (
@@ -422,7 +422,7 @@ export default function App() {
               </div>
             ) : (
               <div className="pollutant-guidance pollutant-guidance-unavailable">
-                <p><strong>About this reading</strong>{reading ? 'A simple category is not available for this unit or pollutant.' : 'There is no sufficiently recent measurement.'}</p>
+                <p><strong>About this reading</strong>{reading?.isStale ? 'This is a historical measurement and is not used to assess current air quality.' : reading ? 'A simple category is not available for this unit or pollutant.' : 'There is no sufficiently recent measurement.'}</p>
               </div>
             )}
           </article>
