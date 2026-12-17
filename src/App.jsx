@@ -3,6 +3,7 @@ import GradientWave from './components/GradientWave';
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
 import OverviewTab from './components/OverviewTab';
+import LocationStationPicker from './components/LocationStationPicker';
 import PollutantsTab from './components/PollutantsTab';
 import StationTab from './components/StationTab';
 import HealthTab from './components/HealthTab';
@@ -24,6 +25,9 @@ import './alerts.css';
 
 export default function App() {
   const [stationData, setStationData] = useState(null);
+  const initialCenter = { lat: 12.889, lon: 74.842, label: 'Mangaluru, Karnataka, India' };
+  const searchCenterRef = useRef(initialCenter);
+  const [locationLabel, setLocationLabel] = useState(initialCenter.label);
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
   const [lastFetch, setLastFetch] = useState(null);
@@ -85,14 +89,17 @@ export default function App() {
   const sensorAge = getAge(latestReading?.time);
   const freshness = getFreshness(sensorAge);
 
-  const fetchData = async () => {
+  const fetchData = async (options = {}) => {
     if (requestRef.current) return;
 
     requestRef.current = true;
     setRefreshing(true);
 
     try {
-      const response = await fetch(API_URL, {
+      const center = options.center || searchCenterRef.current;
+      const params = new URLSearchParams({ lat: String(center.lat), lon: String(center.lon), radius: '25000' });
+      if (options.locationId) params.set('locationId', String(options.locationId));
+      const response = await fetch(`${API_URL}?${params.toString()}`, {
         method: 'GET',
         headers: { Accept: 'application/json' },
         cache: 'no-store'
