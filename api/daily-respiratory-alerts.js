@@ -453,6 +453,7 @@ export default async function handler(req, res) {
           subscriber.id,
           emailOrUpdateError
         );
+      }
       } catch (stationError) {
         skipped++;
         stationReadingCache.delete(cacheKey);
