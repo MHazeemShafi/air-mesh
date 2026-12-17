@@ -496,6 +496,8 @@ export default function App() {
                 latestReading={latestReading}
                 freshness={freshness}
                 renderPollutantGrid={renderPollutantGrid}
+                stationData={stationData}
+                locationLabel={locationLabel}
               />
             )}
 
