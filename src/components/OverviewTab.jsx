@@ -72,14 +72,14 @@ export default function OverviewTab({
               className="hero-link"
               onClick={() => changeTab('Pollutants')}
             >
-              Explore measurements <ArrowUpRight size={16} />
+              View station measurements <ArrowUpRight size={16} />
             </button>
           </div>
 
           <div className="hero-reading">
             <div className="reading-heading">
               <span className="reading-indicator" />
-              {status === 'stale' ? 'LATEST AVAILABLE PM2.5' : 'LATEST PM2.5 MEASUREMENT'}
+              {status === 'stale' ? 'LAST RECORDED PM2.5' : status === 'available' ? 'CURRENT PM2.5 MEASUREMENT' : 'PM2.5 MEASUREMENT'}
             </div>
 
             <div className="hero-reading-number">
