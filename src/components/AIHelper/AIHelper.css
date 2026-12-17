@@ -704,3 +704,36 @@
 .ai-helper-error { position: relative; margin-left: 42px; }
 .ai-helper-error-mascot { position: absolute; left: -40px; top: 5px; }
 .ai-helper-error-mascot .meshy-mascot { width: 34px; height: 34px; }
+
+/* Meshy character art and expressive micro-animations */
+.meshy-mascot { width: 38px; height: 40px; transform-origin: 50% 85%; }
+.meshy-mascot svg { overflow: visible; }
+.meshy-shell { fill: url(#meshy-shell-shine); stroke: #163A5C; stroke-width: 2.2; }
+.meshy-shell-highlight { fill: none; stroke: rgba(255,255,255,.95); stroke-width: 1.7; stroke-linecap: round; }
+.meshy-face { fill: #102F55; stroke: #2D75B5; stroke-width: 1.4; }
+.meshy-eye, .meshy-mouth { fill: none; stroke: #DDF4FF; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.meshy-body { fill: #DCEEFF; stroke: #163A5C; stroke-width: 1.8; }
+.meshy-chest-mark { fill: none; stroke: #2678B9; stroke-width: 1.7; stroke-linecap: round; }
+.meshy-ear { fill: #DCEEFF; stroke: #163A5C; stroke-width: 1.8; }
+.meshy-ear-light { fill: url(#meshy-ear-glow); stroke: #163A5C; stroke-width: 1; }
+.meshy-ear-light--right { opacity: .85; }
+.meshy-leaf { fill: #57B9C6; stroke: #163A5C; stroke-width: 1.3; }
+.meshy-leaf--second { fill: #83D5C7; }
+.meshy-stem { fill: none; stroke: #163A5C; stroke-width: 1.5; stroke-linecap: round; }
+.meshy-thought { fill: none; stroke: #63B8E6; stroke-width: 2; stroke-linecap: round; }
+.meshy-alert-mark { fill: none; stroke: #E9A64B; stroke-width: 2.2; stroke-linecap: round; }
+.meshy-heart { fill: #E65D85; stroke: #A93661; stroke-width: .8; }
+.meshy-mascot--thinking .meshy-leaf { transform: rotate(-12deg); transform-origin: 33px 12px; }
+.meshy-mascot--alert .meshy-ear-light { fill: #E9A64B; }
+.meshy-mascot--sad .meshy-eye { opacity: .82; transform: translateY(2px); }
+.meshy-mascot--loading { animation: meshy-loading-bob .8s ease-in-out infinite; }
+.meshy-mascot--thanks .meshy-heart { animation: meshy-heart-pop 1.1s ease-in-out infinite; transform-origin: 32px 55px; }
+.ai-helper-brand-icon { overflow: hidden; background: #EAF4FC; border-color: rgba(255,255,255,.7); }
+.ai-helper-brand-icon .meshy-mascot { width: 42px; height: 44px; }
+.ai-helper-avatar { width: 39px; height: 39px; border-radius: 12px; }
+.ai-helper-avatar .meshy-mascot { width: 37px; height: 39px; }
+.ai-helper-pill .meshy-mascot { width: 40px; height: 42px; }
+.ai-helper-pill { gap: 8px; }
+@keyframes meshy-loading-bob { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-2deg); } }
+@keyframes meshy-heart-pop { 0%,100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+@media (prefers-reduced-motion: reduce) { .meshy-mascot--loading, .meshy-mascot--thanks .meshy-heart { animation: none !important; } }
