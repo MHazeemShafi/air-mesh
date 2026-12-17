@@ -88,10 +88,14 @@ export default function Sidebar({
             <div>
               <b>
                 {status === 'available'
-                  ? 'Data available'
-                  : status === 'loading'
-                    ? 'Connecting...'
-                    : 'Data unavailable'}
+                  ? 'Fresh data available'
+                  : status === 'stale'
+                    ? 'Historical readings'
+                    : status === 'loading'
+                      ? 'Connecting...'
+                      : status === 'error'
+                        ? 'Connection error'
+                        : 'Data unavailable'}
               </b>
 
               <small>CPCB via OpenAQ</small>
