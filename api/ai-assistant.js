@@ -11,9 +11,10 @@ ABOUT AIRMESH:
 AirMesh is an air quality monitoring platform that helps users
 understand air pollution and its potential impact on health.
 
-The project monitors environmental readings from the CPCB network
-through OpenAQ. Its monitoring station is located in Kadri,
-Mangaluru, Karnataka, India.
+The project retrieves environmental observations from monitoring stations
+around Mangaluru through OpenAQ. The selected station may change when a
+nearby station has fresher measurements; always use the station and timestamps
+provided in the live context.
 
 YOU CAN HELP WITH:
 - Explaining what AirMesh does
@@ -150,7 +151,7 @@ function normalizeReading(reading, validity) {
 function getUnavailableLiveContext() {
   return {
     status: 'unavailable',
-    location: 'Kadri, Mangaluru, Karnataka, India',
+    location: 'Mangaluru region, Karnataka, India',
     message: 'Current station readings could not be retrieved.'
   };
 }
@@ -273,8 +274,8 @@ async function getAirQualityContextIfNeeded(question, clientIp) {
       status: data.dataStatus === 'available' && readings.length > 0
         ? 'available'
         : 'unavailable',
-      location: 'Kadri, Mangaluru, Karnataka, India',
-      station: getSafeText(data.station),
+      location: getSafeText(data.station, 160) || 'Mangaluru region, Karnataka, India',
+      station: getSafeText(data.station, 160),
       provider: getSafeText(data.provider),
       source: getSafeText(data.source),
       fetchedAt: getSafeTimestamp(data.fetchedAt),
