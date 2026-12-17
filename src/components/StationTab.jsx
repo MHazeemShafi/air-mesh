@@ -15,10 +15,10 @@ export default function StationTab({
     <div className="page-content" role="tabpanel" id="panel-station" aria-labelledby="tab-station">
       <section className="page-title">
         <span className="eyebrow">MONITORING NETWORK</span>
-        <h1>One station. Real measurements.</h1>
+        <h1>Nearby stations. Real measurements.</h1>
         <p>
           Information about the real-world monitoring location
-          currently connected to AirMesh.
+          selected by AirMesh based on the freshest available observations.
         </p>
       </section>
 
@@ -64,7 +64,7 @@ export default function StationTab({
             </div>
             <div>
               <span>Coordinates</span>
-              <strong>{STATION.lat}, {STATION.lng}</strong>
+              <strong>{stationData?.coordinates?.latitude ?? STATION.lat}, {stationData?.coordinates?.longitude ?? STATION.lng}</strong>
             </div>
             <div>
               <span>Latest sensor reading</span>
@@ -90,7 +90,7 @@ export default function StationTab({
         <div className="map-panel">
           <div className="map-heading">
             <div>
-              <strong>{STATION.name}</strong>
+              <strong>{stationData?.station || STATION.name}</strong>
               <small>{STATION.city}, {STATION.state}</small>
             </div>
             <span className="map-status">
@@ -99,7 +99,7 @@ export default function StationTab({
             </span>
           </div>
 
-          <MapView />
+          <MapView stationData={stationData} />
 
           <div className="map-footer">
             <span>
