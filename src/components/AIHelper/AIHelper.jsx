@@ -19,11 +19,11 @@ const SUGGESTED_QUESTIONS = [
 
 const API_ERROR_MESSAGES = {
   AI_NOT_CONFIGURED:
-    'AirMesh Assistant is not configured yet. Please contact the site administrator.',
+    'Meshy is not configured yet. Please contact the site administrator.',
   AI_INVALID_API_KEY:
-    'AirMesh Assistant has a server authentication problem. Please contact the site administrator.',
+    'Meshy has a server authentication problem. Please contact the site administrator.',
   AI_ACCESS_DENIED:
-    'AirMesh Assistant cannot access its AI service right now. Please try again later.',
+    'Meshy cannot access its AI service right now. Please try again later.',
   APP_RATE_LIMITED:
     'You’ve sent several messages quickly. Please wait a minute and try again.',
   AI_PROVIDER_RATE_LIMITED:
@@ -31,26 +31,26 @@ const API_ERROR_MESSAGES = {
   AI_MODEL_UNAVAILABLE:
     'The assistant model is temporarily unavailable. Please try again later.',
   AI_TIMEOUT:
-    'AirMesh Assistant took too long to respond. Please try again.',
+    'Meshy took too long to respond. Please try again.',
   AI_PROVIDER_UNAVAILABLE:
     'Could not reach the AI service. Please try again shortly.',
   AI_SERVER_ERROR:
-    'AirMesh Assistant encountered a server error. Please try again later.'
+    'Meshy encountered a server error. Please try again later.'
 };
 
 function getHttpErrorMessage(status, code) {
   if (API_ERROR_MESSAGES[code]) return API_ERROR_MESSAGES[code];
   if (status === 404 || status === 405) {
-    return 'AirMesh Assistant is unavailable at this address. Please refresh the page.';
+    return 'Meshy is unavailable at this address. Please refresh the page.';
   }
   if (status === 429) {
     return 'Too many requests. Please wait a minute and try again.';
   }
   if (status === 502 || status === 503) {
-    return 'AirMesh Assistant is temporarily unavailable. Please try again shortly.';
+    return 'Meshy is temporarily unavailable. Please try again shortly.';
   }
   if (status >= 500) {
-    return 'AirMesh Assistant encountered a server error. Please try again later.';
+    return 'Meshy encountered a server error. Please try again later.';
   }
   return 'Unable to send your message. Please check it and try again.';
 }
@@ -75,12 +75,12 @@ async function sendMessage(chatHistory, pageContext, siteContext) {
     });
   } catch (requestError) {
     if (requestError.name === 'AbortError') {
-      throw new Error('AirMesh Assistant timed out. Please try again.');
+      throw new Error('Meshy timed out. Please try again.');
     }
     if (requestError instanceof TypeError) {
       throw new Error('Network connection failed. Check your connection and try again.');
     }
-    throw new Error('AirMesh Assistant could not be reached. Please try again.');
+    throw new Error('Meshy could not be reached. Please try again.');
   } finally {
     window.clearTimeout(timeoutId);
   }
@@ -99,7 +99,7 @@ async function sendMessage(chatHistory, pageContext, siteContext) {
     throw new Error(getHttpErrorMessage(response.status, data.code));
   }
   if (typeof data.answer !== 'string' || !data.answer.trim()) {
-    throw new Error('AirMesh Assistant returned an invalid response.');
+    throw new Error('Meshy returned an invalid response.');
   }
 
   return data.answer;
@@ -107,28 +107,67 @@ async function sendMessage(chatHistory, pageContext, siteContext) {
 
 function getMeshyMood(content = '') {
   const text = String(content).toLowerCase();
-  if (/error|unavailable|failed|cannot access|not configured|stale|caution|warning/.test(text)) return 'alert';
-  if (/great|success|saved|subscribed|healthy|good news|all set|thank you/.test(text)) return 'happy';
-  if (/what this means|here is how|here's how|explained|step by step|\bpm2\.5\b/.test(text)) return 'explaining';
+  if (/error|unavailable|failed|cannot access|not configured|stale|caution|warning|unsafe/.test(text)) return 'alert';
+  if (/thank you|thanks|appreciate/.test(text)) return 'thanks';
+  if (/great|success|saved|subscribed|healthy|good news|all set|you’re welcome/.test(text)) return 'happy';
+  if (/what this means|here is how|here's how|explained|step by step|\\bpm2\\.5\\b/.test(text)) return 'explaining';
   if (/why|which|unclear|not sure|could you clarify/.test(text)) return 'curious';
+  if (/sorry|unfortunately|can't determine|cannot determine/.test(text)) return 'sad';
   return 'friendly';
 }
 
 function MeshyMascot({ mood = 'friendly', className = '' }) {
+  const eyes = {
+    happy: <path d="M23 31q4-7 8 0m7 0q4-7 8 0" />,
+    friendly: <path d="M23 31q4-6 8 0m7 0q4-6 8 0" />,
+    explaining: <path d="M23 30q4-5 8 0m7 0q4-5 8 0" />,
+    thinking: <><path d="M23 31h6" /><circle cx="42" cy="30" r="2" /></>,
+    curious: <><circle cx="27" cy="30" r="2.2" /><path d="M39 31q4-5 8 0" /></>,
+    alert: <><circle cx="27" cy="31" r="2.5" /><circle cx="42" cy="31" r="2.5" /></>,
+    loading: <><path d="M23 31h7m8 0h7" /></>,
+    thanks: <path d="M23 31q4-7 8 0m7 0q4-7 8 0" />,
+    sad: <path d="M23 33q4-5 8 0m7 0q4-5 8 0" />
+  };
+  const mouth = {
+    happy: "M28 40q5 7 10 0",
+    friendly: "M28 40q5 5 10 0",
+    explaining: "M28 39q5 8 10 0",
+    thinking: "M30 41h6",
+    curious: "M30 41q4-3 7 0",
+    alert: "M29 42q4-5 8 0",
+    loading: "M30 41h6",
+    thanks: "M28 40q5 7 10 0",
+    sad: "M28 44q5-7 10 0"
+  };
   return (
     <span className={`meshy-mascot meshy-mascot--${mood} ${className}`} role="img" aria-label={`Meshy: ${mood}`}>
-      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-        <path className="meshy-leaf" d="M31 12C26 5 28 1 35 2c5 1 7 5 5 10-3 2-6 2-9 0Z" />
-        <path className="meshy-leaf meshy-leaf--second" d="M33 11C36 4 42 4 45 7c-1 5-5 8-12 6Z" />
+      <svg viewBox="0 0 64 68" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="meshy-shell-shine" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#FFFFFF" />
+            <stop offset="1" stopColor="#CDE6F8" />
+          </linearGradient>
+          <linearGradient id="meshy-ear-glow" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#7CE6F1" />
+            <stop offset="1" stopColor="#2584D0" />
+          </linearGradient>
+        </defs>
+        <path className="meshy-leaf" d="M31 13C23 7 25 1 33 2c5 1 7 5 6 10-2 3-5 3-8 1Z" />
+        <path className="meshy-leaf meshy-leaf--second" d="M33 12C37 4 44 4 47 8c-2 6-7 8-14 6Z" />
         <path className="meshy-stem" d="M33 13v5" />
-        <path className="meshy-ear" d="M10 26c-5 0-7 4-7 10s2 10 7 10h5V26h-5Zm44 0h-5v20h5c5 0 7-4 7-10s-2-10-7-10Z" />
-        <rect className="meshy-shell" x="9" y="15" width="46" height="39" rx="15" />
-        <rect className="meshy-face" x="15" y="22" width="34" height="25" rx="10" />
-        <path className="meshy-eye" d={mood === 'thinking' || mood === 'curious' ? "M23 32h3m12 0h3" : mood === 'alert' ? "M23 30l3 3m0-3-3 3m12-3 3 3m0-3-3 3" : "M22 32q2-5 4 0m12 0q2-5 4 0"} />
-        <path className="meshy-mouth" d={mood === 'alert' ? "M28 41q4-5 8 0" : mood === 'thinking' || mood === 'curious' ? "M29 40h6" : mood === 'explaining' ? "M27 39q5 5 10 0" : "M27 38q5 7 10 0"} />
-        <path className="meshy-body" d="M20 53q12-8 24 0l4 8H16l4-8Z" />
-        <path className="meshy-wave" d="M27 58q5-4 10 0" />
-        <circle className="meshy-ear-light" cx="10" cy="36" r="3" />
+        <path className="meshy-ear" d="M10 25c-5 0-7 5-7 12s2 12 8 12h5V25h-6Zm44 0h-5v24h5c6 0 8-5 8-12s-2-12-8-12Z" />
+        <circle className="meshy-ear-light" cx="10" cy="37" r="4.2" />
+        <circle className="meshy-ear-light meshy-ear-light--right" cx="54" cy="37" r="4.2" />
+        <rect className="meshy-shell" x="8" y="15" width="48" height="42" rx="17" />
+        <path className="meshy-shell-highlight" d="M18 20q14-8 28 0" />
+        <rect className="meshy-face" x="14" y="22" width="36" height="28" rx="11" />
+        <g className="meshy-eye">{eyes[mood] || eyes.friendly}</g>
+        <path className="meshy-mouth" d={mouth[mood] || mouth.friendly} />
+        {mood === 'thinking' || mood === 'curious' ? <path className="meshy-thought" d="M49 13q4-5 8-1" /> : null}
+        {mood === 'alert' ? <path className="meshy-alert-mark" d="M52 5l2 5m-2-5-3 4" /> : null}
+        {mood === 'thanks' ? <path className="meshy-heart" d="M31 59c-8-5-7-11-3-11 2 0 3 2 3 3 1-2 3-3 5-2 4 3 1 7-5 10Z" /> : null}
+        <path className="meshy-body" d="M18 57q14-9 28 0l5 10H13l5-10Z" />
+        <path className="meshy-chest-mark" d="M26 62q6-5 12 0m-10 3q4-3 8 0" />
       </svg>
     </span>
   );
@@ -226,7 +265,7 @@ export default function AIHelper({ pageContext, locationLabel, stationData, data
       ].slice(-12));
       lastRequest.current = null;
     } catch (requestError) {
-      setError(requestError.message || 'Unable to contact AirMesh Assistant.');
+      setError(requestError.message || 'Unable to contact Meshy.');
     } finally {
       requestLock.current = false;
       setIsLoading(false);
@@ -294,7 +333,7 @@ export default function AIHelper({ pageContext, locationLabel, stationData, data
                 <MeshyMascot mood="friendly" />
               </span>
               <div>
-                <h2 id="ai-helper-title">AirMesh Assistant</h2>
+                <h2 id="ai-helper-title">Meshy</h2>
                 <p>Location-aware air quality guidance</p>
               </div>
             </div>
@@ -353,7 +392,7 @@ export default function AIHelper({ pageContext, locationLabel, stationData, data
                   </span>
                   <div className="ai-helper-message-content">
                     <p>
-                      Hi! I’m your AirMesh guide. I’m currently viewing {locationLabel || 'your selected area'}{stationData?.station ? ', using ' + stationData.station + '.' : '.'} Ask me about this station, its available measurements, pollutants or health guidance.
+                      Hi! I’m your Meshy. I’m currently viewing {locationLabel || 'your selected area'}{stationData?.station ? ', using ' + stationData.station + '.' : '.'} Ask me about this station, its available measurements, pollutants or health guidance.
                     </p>
                   </div>
                 </div>
@@ -401,7 +440,7 @@ export default function AIHelper({ pageContext, locationLabel, stationData, data
                     <div
                       className="ai-helper-typing"
                       role="status"
-                      aria-label="AirMesh Assistant is typing"
+                      aria-label="Meshy is typing"
                     >
                       <span />
                       <span />
@@ -428,7 +467,7 @@ export default function AIHelper({ pageContext, locationLabel, stationData, data
 
               <form className="ai-helper-composer" onSubmit={handleSubmit}>
                 <label className="ai-helper-sr-only" htmlFor="ai-helper-input">
-                  Message AirMesh Assistant
+                  Message Meshy
                 </label>
                 <textarea
                   id="ai-helper-input"
@@ -474,7 +513,7 @@ export default function AIHelper({ pageContext, locationLabel, stationData, data
         }}
       >
         <MeshyMascot mood={isOpen ? "happy" : "friendly"} />
-        <span>Ask AirMesh</span>
+        <span>Ask Meshy</span>
         {!isOpen && <span className="ai-helper-pill-dot" aria-hidden="true" />}
       </button>
     </div>
