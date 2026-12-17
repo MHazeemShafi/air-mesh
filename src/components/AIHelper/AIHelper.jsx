@@ -170,6 +170,7 @@ export default function AIHelper({ pageContext, locationLabel, stationData, data
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
 
+  const contextIsCurrent = dataStatus === 'available';
   const siteContext = {
     page: pageContext,
     location: locationLabel || stationData?.locality || 'Selected location unavailable',
@@ -180,8 +181,8 @@ export default function AIHelper({ pageContext, locationLabel, stationData, data
     fetchedAt: stationData?.fetchedAt || null,
     coordinates: stationData?.coordinates || null,
     freshness: stationData?.freshness || null,
-    readings: stationData?.readings || [],
-    staleReadings: stationData?.staleReadings || [],
+    readings: contextIsCurrent ? (stationData?.readings || []) : [],
+    staleReadings: dataStatus === 'error' ? [...(stationData?.staleReadings || []), ...(stationData?.readings || [])] : (stationData?.staleReadings || []),
     invalidReadings: stationData?.invalidReadings || []
   };
 
