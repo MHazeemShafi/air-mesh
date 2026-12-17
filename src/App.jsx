@@ -424,17 +424,20 @@ export default function App() {
               {airInfo ? <small>{airInfo.categoryInfo.summary}</small> : <small>Reading unavailable — not shown as zero.</small>}
             </div>
 
-            {airInfo ? (
-              <div className="pollutant-guidance">
-                <p><strong>What it means</strong>{airInfo.explanation}</p>
-                <p><strong>Health impact</strong>{airInfo.categoryInfo.health}</p>
-                <p><strong>What to do</strong>{airInfo.categoryInfo.precaution}</p>
-              </div>
-            ) : (
-              <div className="pollutant-guidance pollutant-guidance-unavailable">
-                <p><strong>About this reading</strong>{reading?.isStale ? 'This is a historical measurement and is not used to assess current air quality.' : reading ? 'A simple category is not available for this unit or pollutant.' : 'There is no sufficiently recent measurement.'}</p>
-              </div>
-            )}
+            <details className="pollutant-guidance-details">
+              <summary>{airInfo ? 'Understand this measurement' : 'About this reading'}</summary>
+              {airInfo ? (
+                <div className="pollutant-guidance">
+                  <p><strong>What it means</strong>{airInfo.explanation}</p>
+                  <p><strong>Health impact</strong>{airInfo.categoryInfo.health}</p>
+                  <p><strong>What to do</strong>{airInfo.categoryInfo.precaution}</p>
+                </div>
+              ) : (
+                <div className="pollutant-guidance pollutant-guidance-unavailable">
+                  <p>{reading?.isStale ? 'This is a historical measurement and is not used to assess current air quality.' : reading ? 'A simple category is not available for this unit or pollutant.' : 'There is no sufficiently recent measurement.'}</p>
+                </div>
+              )}
+            </details>
           </article>
         );
       })}
