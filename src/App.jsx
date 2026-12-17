@@ -16,7 +16,7 @@ import {
 import {
   getReading, getAge, getFreshness,
   readJsonResponse, getApiMessage,
-  getPollutantAirInfo
+  getPollutantAirInfo, formatTime
 } from './utils/formatters';
 
 import 'leaflet/dist/leaflet.css';
@@ -61,7 +61,14 @@ export default function App() {
 
   const requestRef = useRef(false);
 
-  const readings = stationData?.readings || [];
+  const freshReadings = stationData?.readings || [];
+  const staleReadings = stationData?.staleReadings || [];
+  const readings = [
+    ...freshReadings,
+    ...staleReadings
+      .filter(stale => !freshReadings.some(fresh => fresh.parameter === stale.parameter))
+      .map(reading => ({ ...reading, isStale: true }))
+  ];
 
   const latestReading = useMemo(() => {
     if (!readings.length) return null;
@@ -104,7 +111,7 @@ export default function App() {
       setStationData(data);
       setLastFetch(new Date());
       setError('');
-      setStatus(data.readings.length ? 'available' : 'unavailable');
+      setStatus(data.readings.length ? 'available' : data.staleReadings?.length ? 'stale' : 'unavailable');
     } catch (err) {
       setError(err.message || 'Unable to retrieve station data');
       setStatus('error');
@@ -377,7 +384,7 @@ export default function App() {
               </div>
               <div className="pollutant-value">
                 <strong>{reading ? reading.value : '—'}</strong>
-                <small>{reading?.unit || 'No data'}</small>
+                <small>{reading ? `${reading.unit || ''}${reading.isStale ? ` · STALE (${formatTime(reading.time)})` : ''}` : 'No data'}</small>
               </div>
             </article>
           );
@@ -403,7 +410,7 @@ export default function App() {
 
             <div className="pollutant-readable-value">
               <strong>{reading ? reading.value : '—'}</strong>
-              <span>{reading?.unit || 'No data'}</span>
+              <span>{reading ? `${reading.unit || ''}${reading.isStale ? ` · STALE (${formatTime(reading.time)})` : ''}` : 'No data'}</span>
               {airInfo ? <small>{airInfo.categoryInfo.summary}</small> : <small>Reading unavailable — not shown as zero.</small>}
             </div>
 
