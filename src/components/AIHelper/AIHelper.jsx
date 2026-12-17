@@ -435,7 +435,7 @@ export default function AIHelper({ pageContext, locationLabel, stationData, data
                 {isLoading && (
                   <div className="ai-helper-message is-assistant">
                     <span className="ai-helper-avatar" aria-hidden="true">
-                      <MeshyMascot mood="thinking" />
+                      <MeshyMascot mood="loading" />
                     </span>
                     <div
                       className="ai-helper-typing"
