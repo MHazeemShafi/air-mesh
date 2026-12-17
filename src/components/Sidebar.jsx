@@ -55,7 +55,7 @@ export default function Sidebar({
 
         <div className="workspace-chip">
           <span className="workspace-dot" />
-          <span>{locationLabel || 'Mangaluru, Karnataka'}</span>
+          <span>{locationLabel || 'Choose a monitoring area'}</span>
         </div>
 
         <div className="side-label nav-heading">
@@ -99,7 +99,7 @@ export default function Sidebar({
                         : 'Data unavailable'}
               </b>
 
-              <small>CPCB via OpenAQ</small>
+              <small>Source details on dashboard</small>
             </div>
           </div>
 
