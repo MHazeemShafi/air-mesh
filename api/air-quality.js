@@ -69,7 +69,7 @@ export default async function handler(req,res) {
   try {
     const nearby=await json(`https://api.openaq.org/v3/locations?coordinates=${lat},${lon}&radius=${radius}&limit=100`,headers);
     const map=new Map((nearby.results??[]).filter(x=>x.id&&sensorsOf(x).length).map(x=>[x.id,x]));
-    if(req.query?.lat===undefined&&req.query?.lon===undefined&&!map.has(DEFAULT.id)) {
+    if(Math.abs(lat-DEFAULT.lat)<0.001&&Math.abs(lon-DEFAULT.lon)<0.001&&!map.has(DEFAULT.id)) {
       const fallback=await json(`https://api.openaq.org/v3/locations/${DEFAULT.id}`,headers).catch(()=>null);
       if(fallback?.results?.[0]) map.set(DEFAULT.id,fallback.results[0]);
     }
