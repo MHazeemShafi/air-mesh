@@ -6,7 +6,66 @@ import MapView from './MapView';
 import LocationStationPicker from './LocationStationPicker';
 import Accordion from './Accordion';
 import { POLLUTANTS, WEATHER } from '../constants';
+import './SkeletonUI.css';
 import { formatTime, getReading, getOverallAirSummary, getPollutantAirInfo } from '../utils/formatters';
+
+function SkeletonBlock({ className = '' }) {
+  return <span className={`airmesh-skeleton-block ${className}`} aria-hidden="true" />;
+}
+
+function OverviewSkeleton() {
+  return (
+    <div className="airmesh-overview-skeleton" role="status" aria-label="Loading air quality dashboard">
+      <span className="airmesh-skeleton-sr">Loading monitoring data and dashboard layout…</span>
+      <section className="airmesh-skeleton-hero">
+        <div className="airmesh-skeleton-hero-copy">
+          <SkeletonBlock className="sk-line sk-line-short" />
+          <SkeletonBlock className="sk-title" />
+          <SkeletonBlock className="sk-title sk-title-medium" />
+          <SkeletonBlock className="sk-line sk-line-wide" />
+          <SkeletonBlock className="sk-line sk-line-medium" />
+          <SkeletonBlock className="sk-button" />
+        </div>
+        <div className="airmesh-skeleton-reading">
+          <SkeletonBlock className="sk-line sk-line-medium" />
+          <SkeletonBlock className="sk-reading-value" />
+          <SkeletonBlock className="sk-line sk-line-short" />
+          <SkeletonBlock className="sk-line sk-line-wide" />
+        </div>
+      </section>
+      <div className="airmesh-skeleton-stats">
+        {Array.from({ length: 4 }, (_, index) => (
+          <div className="airmesh-skeleton-stat" key={index}>
+            <SkeletonBlock className="sk-stat-icon" />
+            <div><SkeletonBlock className="sk-line sk-line-short" /><SkeletonBlock className="sk-stat-value" /></div>
+          </div>
+        ))}
+      </div>
+      <section className="airmesh-skeleton-section">
+        <div className="airmesh-skeleton-section-heading">
+          <div><SkeletonBlock className="sk-line sk-line-short" /><SkeletonBlock className="sk-section-title" /><SkeletonBlock className="sk-line sk-line-medium" /></div>
+          <SkeletonBlock className="sk-button sk-button-small" />
+        </div>
+        <div className="airmesh-skeleton-measurement">
+          <SkeletonBlock className="sk-line sk-line-short" />
+          <SkeletonBlock className="sk-reading-value sk-reading-value-small" />
+          <SkeletonBlock className="sk-line sk-line-wide" />
+          <SkeletonBlock className="sk-line sk-line-medium" />
+        </div>
+      </section>
+      <section className="airmesh-skeleton-section">
+        <div className="airmesh-skeleton-section-heading">
+          <div><SkeletonBlock className="sk-line sk-line-short" /><SkeletonBlock className="sk-section-title" /></div>
+        </div>
+        <div className="airmesh-skeleton-map">
+          <SkeletonBlock className="sk-map-road sk-map-road-one" />
+          <SkeletonBlock className="sk-map-road sk-map-road-two" />
+          <SkeletonBlock className="sk-map-marker" />
+        </div>
+      </section>
+    </div>
+  );
+}
 
 export default function OverviewTab({
   stationData,
@@ -32,6 +91,15 @@ export default function OverviewTab({
   const airSummary = getOverallAirSummary(stationData?.readings || []);
   // Historical observations must never receive a current air-quality category.
   const pm25Info = pm25?.isStale ? null : getPollutantAirInfo('pm25', pm25);
+
+  if (status === 'loading' && !stationData) {
+    return (
+      <div className="page-content" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
+        <LocationStationPicker stationData={stationData} locationLabel={locationLabel} onChooseLocation={onChooseLocation} onChooseStation={onChooseStation} busy={refreshing} />
+        <OverviewSkeleton />
+      </div>
+    );
+  }
 
   return (
     <div className="page-content" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
