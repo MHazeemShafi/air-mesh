@@ -23,4 +23,5 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Build production bundle
+        # The production build is the project's available verification command.
         run: npm run build
