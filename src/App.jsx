@@ -512,7 +512,7 @@ export default function App() {
             )}
 
             {activeTab === 'Health guidance' && (
-              <HealthTab />
+              <HealthTab stationData={stationData} locationLabel={locationLabel} />
             )}
 
             {activeTab === 'Email alerts' && (
