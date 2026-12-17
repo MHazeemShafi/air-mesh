@@ -364,3 +364,75 @@ p { overflow-wrap: break-word; }
   .location-picker-summary-action svg { width: 16px; height: 16px; }
   .location-picker-body { padding: 12px; }
 }
+
+
+/* ==========================================================================
+   AirMesh quality pass — semantic hierarchy, contrast and interaction states
+   ========================================================================== */
+:root {
+  --text-muted: #566B7A;
+  --text-subtle: #5F7180;
+  --cobalt-dark: #245D83;
+  --focus-ring: #1D6FA5;
+}
+body { color: #263746; }
+.page-content { line-height: 1.6; }
+.hero-copy h1 {
+  max-width: 11ch;
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  line-height: 1.04;
+}
+.hero-copy p { max-width: 52ch; }
+.hero-reading { background: #FFFFFF; }
+.hero-reading-number { font-size: clamp(2.8rem, 5vw, 4rem); }
+.reading-heading {
+  font-size: .75rem;
+  font-weight: 650;
+  letter-spacing: .06em;
+}
+.health-page .guidance-intro {
+  padding: clamp(15px, 2vw, 21px);
+  margin-bottom: 16px;
+  box-shadow: none;
+  background: #F8FAFB;
+}
+.health-disclaimer {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  padding: 18px 4px 0;
+  margin-top: 24px;
+  box-shadow: none;
+}
+.nav-link, .mobile-bottom-nav button { min-height: 44px; }
+.pollutant-guidance-details summary,
+.ai-helper-icon-button, .ai-helper-send { min-width: 44px; min-height: 44px; }
+.pollutant-guidance-details summary { gap: 8px; cursor: pointer; }
+.pollutant-guidance-details summary::marker { color: var(--cobalt-dark); }
+.connection-status.stale {
+  color: #754B12;
+  background: #FFF5E4;
+  border-color: #E8D6B6;
+}
+.connection-status.stale span { background: #A96816; }
+.text-subtle, .page-footer, .breadcrumb,
+.measurement-context small, .health-context small { color: var(--text-muted); }
+.eyebrow { letter-spacing: .08em; }
+.hero-overline { letter-spacing: .08em; }
+.section-block { margin-bottom: 20px; }
+.ai-helper { bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 900px) {
+  .ai-helper { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 600px) {
+  .hero-topline, .hero-footer { align-items: flex-start; flex-direction: column; }
+  .hero-reading-number { font-size: clamp(2.8rem, 13vw, 3.8rem); }
+  .health-page .guidance-intro { padding: 15px; }
+  .ai-helper-icon-button, .ai-helper-send { min-width: 44px; min-height: 44px; }
+}
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
