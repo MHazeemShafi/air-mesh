@@ -41,6 +41,8 @@ export default function App() {
   const [alertsEnabled, setAlertsEnabled] = useState(true);
   const [selectedPollutants, setSelectedPollutants] = useState(['pm25']);
   const [thresholds, setThresholds] = useState(DEFAULT_THRESHOLDS);
+  const [alertStationId, setAlertStationId] = useState('');
+  const [alertStationMeta, setAlertStationMeta] = useState(null);
 
   const [subscribeStatus, setSubscribeStatus] = useState('');
   const [subscribeLoading, setSubscribeLoading] = useState(false);
@@ -183,6 +185,8 @@ export default function App() {
         }
 
         setThresholds(nextThresholds);
+        setAlertStationId(data.locationId ? String(data.locationId) : '');
+        setAlertStationMeta(data.locationId ? { locationId: data.locationId, station: data.stationName || 'Saved monitoring station', provider: data.stationProvider || 'OpenAQ', locality: data.stationLocality || '', coordinates: data.stationCoordinates || null, locationLabel: data.locationLabel || '' } : null);
         setManageStatus('Your current notification settings have loaded.');
       } catch (err) {
         if (!cancelled) {
@@ -217,13 +221,12 @@ export default function App() {
       };
     }
 
-    return {
-      profile,
-      enabled: alertsEnabled,
-      pollutants: selectedPollutants,
-      thresholds: cleanThresholds,
-      frequency: 'important'
-    };
+    const effectiveStationId = alertStationId || stationData?.locationId;
+    const listedStation = (stationData?.stations || []).find(item => String(item.locationId) === String(effectiveStationId));
+    const currentStation = listedStation || (stationData?.locationId && String(stationData.locationId) === String(effectiveStationId) ? { locationId: stationData.locationId, station: stationData.station, provider: stationData.provider, locality: stationData.locality, coordinates: stationData.coordinates } : null);
+    const chosenStation = currentStation || alertStationMeta;
+    if (!chosenStation?.locationId || chosenStation?.coordinates?.latitude == null || chosenStation?.coordinates?.longitude == null) throw new Error('Choose a monitoring station with valid coordinates before subscribing.');
+    return { profile, enabled: alertsEnabled, pollutants: selectedPollutants, thresholds: cleanThresholds, frequency: 'important', locationId: Number(chosenStation.locationId), stationName: chosenStation.station || 'Monitoring station', stationProvider: chosenStation.provider || 'OpenAQ', stationLocality: chosenStation.locality || '', stationCoordinates: chosenStation.coordinates, locationLabel: chosenStation.locationLabel || locationLabel || chosenStation.locality || '' };
   };
 
   const handleSubscribe = async event => {
@@ -534,6 +537,11 @@ export default function App() {
                 settingsRequestLoading={settingsRequestLoading}
                 settingsRequestStatus={settingsRequestStatus}
                 handleRequestSettings={handleRequestSettings}
+                stationOptions={stationData?.stations || []}
+                selectedStationId={alertStationId || (stationData?.locationId ? String(stationData.locationId) : '')}
+                savedStation={alertStationMeta}
+                alertLocationLabel={locationLabel}
+                onAlertStationChange={id => { setAlertStationId(String(id)); const match = (stationData?.stations || []).find(item => String(item.locationId) === String(id)); if (match) setAlertStationMeta(match); }}
               />
             )}
           </main>
