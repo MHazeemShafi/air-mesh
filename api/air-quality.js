@@ -145,7 +145,11 @@ async function fetchStationData(location, headers, now) {
 function stationScore(station) {
   // Prefer stations with the greatest number of fresh readings.
   // Break ties using recency, then proximity to Kadri.
+  const freshPm25 = station.readings.some(reading => reading.parameter === 'pm25') ? 1 : 0;
+  const freshPm10 = station.readings.some(reading => reading.parameter === 'pm10') ? 1 : 0;
   return [
+    freshPm25,
+    freshPm10,
     station.readings.length,
     station.newest,
     -(station.location.distanceMeters ?? Number.MAX_SAFE_INTEGER)
