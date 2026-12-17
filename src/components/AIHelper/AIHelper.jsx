@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Wind,
   MapPin,
   Maximize2,
   Minus,
   RotateCcw,
   Send,
-  Sparkles,
   Trash2,
   X
 } from 'lucide-react';
@@ -398,7 +396,7 @@ export default function AIHelper({ pageContext, locationLabel, stationData, data
                 {isLoading && (
                   <div className="ai-helper-message is-assistant">
                     <span className="ai-helper-avatar" aria-hidden="true">
-                      <Sparkles size={15} />
+                      <MeshyMascot mood="thinking" />
                     </span>
                     <div
                       className="ai-helper-typing"
@@ -413,7 +411,7 @@ export default function AIHelper({ pageContext, locationLabel, stationData, data
                 )}
 
                 {error && (
-                  <div className="ai-helper-error" role="alert">
+                  <div className="ai-helper-error" role="alert"><span className="ai-helper-error-mascot"><MeshyMascot mood="alert" /></span>
                     <p>{error}</p>
                     <button
                       type="button"
