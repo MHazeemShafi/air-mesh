@@ -4,6 +4,7 @@ import {
   Settings, ShieldCheck
 } from 'lucide-react';
 import { POLLUTANTS, POLLUTANT_UNITS } from '../constants';
+import LocationStationPicker from './LocationStationPicker';
 
 export default function AlertsTab({
   manageToken,
@@ -32,7 +33,8 @@ export default function AlertsTab({
   settingsRequestStatus,
   handleRequestSettings,
   stationOptions = [], selectedStationId = '', savedStation = null,
-  onAlertStationChange, alertLocationLabel = ''
+  onAlertStationChange, alertLocationLabel = '', stationData = null,
+  onAlertLocationChoose, stationPickerBusy = false
 }) {
   const renderThresholdFields = () => (
     <div className="alert-threshold-list">
@@ -247,15 +249,14 @@ export default function AlertsTab({
                 </select>
                 <small>Alert area: {savedStation?.locationId && String(savedStation.locationId) === String(selectedStationId) ? (savedStation.locationLabel || savedStation.locality || alertLocationLabel) : alertLocationLabel || "Current dashboard location"}. To monitor another city, search it on Overview first, then choose its station here.</small>
               </section>
-              <section className="alert-station-choice">
-                <label htmlFor="alert-station-select">Monitoring station for these alerts</label>
-                <select id="alert-station-select" value={selectedStationId} onChange={event => onAlertStationChange?.(event.target.value)} required>
-                  {savedStation?.locationId && !stationOptions.some(item => String(item.locationId) === String(savedStation.locationId)) && <option value={String(savedStation.locationId)}>{savedStation.station} · saved station</option>}
-                  {stationOptions.map(item => <option key={item.locationId} value={String(item.locationId)}>{item.station}{item.locality ? ", " + item.locality : ""} · {item.dataStatus === "available" ? "Fresh data" : item.dataStatus === "stale" ? "Stale data" : "No fresh data"}</option>)}
-                  {!stationOptions.length && !savedStation?.locationId && <option value="">No stations available — search a location on Overview</option>}
-                </select>
-                <small>Alert area: {savedStation?.locationId && String(savedStation.locationId) === String(selectedStationId) ? (savedStation.locationLabel || savedStation.locality || alertLocationLabel) : alertLocationLabel || "Current dashboard location"}. To monitor another city, search it on Overview first, then choose its station here.</small>
-              </section>
+              <LocationStationPicker
+                stationData={stationData}
+                locationLabel={alertLocationLabel}
+                selectedStationId={selectedStationId}
+                onChooseLocation={onAlertLocationChoose}
+                onChooseStation={onAlertStationChange}
+                busy={stationPickerBusy}
+              />
               {renderProfileControls()}
 
               <button
