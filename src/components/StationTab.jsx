@@ -14,10 +14,9 @@ export default function StationTab({
     <div className="page-content" role="tabpanel" id="panel-station" aria-labelledby="tab-station">
       <section className="page-title">
         <span className="eyebrow">MONITORING NETWORK</span>
-        <h1>Nearby stations. Real measurements.</h1>
+        <h1>Monitoring station.</h1>
         <p>
-          Information about the real-world monitoring location
-          selected by AirMesh based on the freshest available observations.
+          Details, data freshness and geographic context for the selected reporting station.
         </p>
       </section>
 
