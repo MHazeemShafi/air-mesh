@@ -1,7 +1,6 @@
 import { MapPin } from 'lucide-react';
 import MapView from './MapView';
 import Accordion from './Accordion';
-import { STATION } from '../constants';
 import { formatTime } from '../utils/formatters';
 
 export default function StationTab({
@@ -30,17 +29,17 @@ export default function StationTab({
           <span className="eyebrow">REGISTERED MONITORING LOCATION</span>
         </div>
 
-        <h2>{stationData?.station || STATION.name}</h2>
+        <h2>{stationData?.station || 'No monitoring station selected'}</h2>
         <p>{stationData?.locality || 'Selected OpenAQ monitoring location'}</p>
 
         <div className="quality-grid">
           <div>
             <small>PROVIDER</small>
-            <strong>{stationData?.provider || 'CPCB'}</strong>
+            <strong>{stationData?.provider || 'Unavailable'}</strong>
           </div>
           <div>
             <small>DATA SOURCE</small>
-            <strong>{stationData?.source || 'OpenAQ'}</strong>
+            <strong>{stationData?.source || 'Unavailable'}</strong>
           </div>
           <div>
             <small>CURRENT</small>
@@ -64,7 +63,7 @@ export default function StationTab({
             </div>
             <div>
               <span>Coordinates</span>
-              <strong>{stationData?.coordinates?.latitude ?? STATION.lat}, {stationData?.coordinates?.longitude ?? STATION.lng}</strong>
+              <strong>{stationData?.coordinates?.latitude ?? '—'}, {stationData?.coordinates?.longitude ?? '—'}</strong>
             </div>
             <div>
               <span>Latest sensor reading</span>
@@ -82,7 +81,7 @@ export default function StationTab({
         <div className="section-heading">
           <div>
             <span className="eyebrow">LOCATION</span>
-            <h2>{stationData?.station || STATION.name}</h2>
+            <h2>{stationData?.station || 'No monitoring station selected'}</h2>
             <p>Geographic location of the selected reporting monitoring station.</p>
           </div>
         </div>
@@ -90,11 +89,11 @@ export default function StationTab({
         <div className="map-panel">
           <div className="map-heading">
             <div>
-              <strong>{stationData?.station || STATION.name}</strong>
+              <strong>{stationData?.station || 'No monitoring station selected'}</strong>
               <small>{stationData?.locality || 'Selected monitoring location'}</small>
             </div>
             <span className="map-status">
-              <span className="live-dot" />
+              <span className="location-marker-dot" />
               MONITORING LOCATION
             </span>
           </div>
@@ -104,7 +103,7 @@ export default function StationTab({
           <div className="map-footer">
             <span>
               <MapPin size={13} />
-              {stationData?.coordinates?.latitude ?? STATION.lat}, {stationData?.coordinates?.longitude ?? STATION.lng}
+              {stationData?.coordinates?.latitude ?? '—'}, {stationData?.coordinates?.longitude ?? '—'}
             </span>
             <span>Map data © OpenStreetMap contributors</span>
           </div>
