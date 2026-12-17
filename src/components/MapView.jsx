@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import { STATION } from '../constants';
 
-// Fix Vite asset URL resolution for Leaflet default icons
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
@@ -10,96 +9,68 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
 });
 
-export default function MapView() {
+export default function MapView({ stationData }) {
   const element = useRef(null);
   const mapRef = useRef(null);
+  const latitude = stationData?.coordinates?.latitude ?? STATION.lat;
+  const longitude = stationData?.coordinates?.longitude ?? STATION.lng;
+  const stationName = stationData?.station || STATION.name;
+  const provider = stationData?.provider || 'CPCB';
 
   useEffect(() => {
     const container = element.current;
-
-    if (!container || mapRef.current) {
-      return;
-    }
+    if (!container || mapRef.current) return;
 
     let map;
-
     try {
       map = L.map(container, {
         scrollWheelZoom: false,
         zoomControl: true,
         preferCanvas: true
-      }).setView(
-        [STATION.lat, STATION.lng],
-        14
-      );
-
+      }).setView([latitude, longitude], 14);
       mapRef.current = map;
 
-      L.tileLayer(
-        'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-        {
-          maxZoom: 19,
-          attribution: '&copy; OpenStreetMap contributors'
-        }
-      ).addTo(map);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
 
-      const marker = L.marker([
-        STATION.lat,
-        STATION.lng
-      ]).addTo(map);
-
-      marker.bindPopup(`
-        <strong>${STATION.name}</strong><br/>
-        CPCB monitoring station<br/>
-        Data source: OpenAQ
-      `);
+      const marker = L.marker([latitude, longitude]).addTo(map);
+      const popup = document.createElement('div');
+      const title = document.createElement('strong');
+      title.textContent = stationName;
+      const details = document.createElement('div');
+      details.textContent = `${provider} · OpenAQ`;
+      popup.append(title, details);
+      marker.bindPopup(popup);
 
       const resizeMap = () => {
         if (map && mapRef.current === map) {
-          map.invalidateSize({
-            animate: false,
-            pan: false
-          });
+          map.invalidateSize({ animate: false, pan: false });
         }
       };
-
       const observer = new ResizeObserver(resizeMap);
       observer.observe(container);
-
-      map.whenReady(() => {
-        requestAnimationFrame(() => {
-          resizeMap();
-        });
-      });
+      map.whenReady(() => requestAnimationFrame(resizeMap));
 
       return () => {
         observer.disconnect();
-
-        if (map) {
-          map.remove();
-        }
-
-        if (mapRef.current === map) {
-          mapRef.current = null;
-        }
+        map.remove();
+        if (mapRef.current === map) mapRef.current = null;
       };
     } catch (error) {
       console.error('AirMesh map initialization failed:', error);
-
-      if (map) {
-        map.remove();
-      }
-
+      if (map) map.remove();
       mapRef.current = null;
     }
-  }, []);
+  }, [latitude, longitude, stationName, provider]);
 
   return (
     <div
       ref={element}
       className="map-canvas"
       role="region"
-      aria-label="Kadri air quality monitoring station interactive map"
+      aria-label={`${stationName} air quality monitoring station interactive map`}
     />
   );
 }
