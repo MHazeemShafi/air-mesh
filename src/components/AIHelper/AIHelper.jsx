@@ -116,21 +116,20 @@ function createMessage(role, content) {
 }
 
 function formatInline(text) {
-  return text.split(/(\\*\\*[^*]+\\*\\*|`[^`]+`)/g).filter(Boolean).map((part, index) => {
+  return text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((part, index) => {
     if (part.startsWith('**') && part.endsWith('**')) return <strong key={index}>{part.slice(2, -2)}</strong>;
-    if (part.startsWith('`') && part.endsWith('`')) return <code key={index}>{part.slice(1, -1)}</code>;
     return part;
   });
 }
 
 function AssistantMessage({ content }) {
-  const paragraphs = content.split(/\\n{2,}/).filter(Boolean);
+  const paragraphs = content.split(/\n{2,}/).filter(Boolean);
   return <div className="ai-helper-formatted">{paragraphs.map((paragraph, index) => {
-    const lines = paragraph.split('\\n').filter(Boolean);
-    const isList = lines.every(line => /^\\s*(?:[-*]|\\d+\\.)\\s+/.test(line));
-    if (isList) return <ul key={index}>{lines.map((line, lineIndex) => <li key={lineIndex}>{formatInline(line.replace(/^\\s*(?:[-*]|\\d+\\.)\\s+/, ''))}</li>)}</ul>;
+    const lines = paragraph.split('\n').filter(Boolean);
+    const isList = lines.every(line => /^\s*(?:[-*]|\d+\.)\s+/.test(line));
+    if (isList) return <ul key={index}>{lines.map((line, lineIndex) => <li key={lineIndex}>{formatInline(line.replace(/^\s*(?:[-*]|\d+\.)\s+/, ''))}</li>)}</ul>;
     return <p key={index}>{lines.map((line, lineIndex) => {
-      const heading = line.match(/^#{1,3}\\s+(.+)/);
+      const heading = line.match(/^#{1,3}\s+(.+)/);
       return <span className={heading ? 'ai-helper-inline-heading' : 'ai-helper-line'} key={lineIndex}>{formatInline(heading ? heading[1] : line)}</span>;
     })}</p>;
   })}</div>;
