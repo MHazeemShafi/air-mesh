@@ -643,3 +643,19 @@
     border-radius: 50%;
   }
 }
+
+.ai-helper-status-dot.is-available { background: #27966B; box-shadow: 0 0 0 3px rgba(39,150,107,.13); }
+.ai-helper-status-dot.is-stale { background: #C18424; box-shadow: 0 0 0 3px rgba(193,132,36,.14); }
+.ai-helper-status-dot.is-unavailable,
+.ai-helper-status-dot.is-error,
+.ai-helper-status-dot.is-loading { background: #8798A6; box-shadow: 0 0 0 3px rgba(135,152,166,.14); }
+.ai-helper-brand-icon { color: #DCEFFA; }
+.ai-helper-avatar { border-radius: 9px; }
+.ai-helper-welcome .ai-helper-message-content { background: #EEF5FA; }
+.ai-helper .ai-helper-icon-button { width: 32px; height: 32px; border-radius: 8px; }
+@media (max-width: 600px) {
+  .ai-helper-panel { bottom: calc(100% + 10px); }
+  .ai-helper-location { padding: 9px 12px; }
+  .ai-helper-messages { padding: 12px 10px; }
+  .ai-helper-message-content { max-width: calc(100% - 32px); }
+}
