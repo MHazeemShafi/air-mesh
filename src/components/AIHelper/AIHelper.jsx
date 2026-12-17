@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Bot,
+  Wind,
   MapPin,
   Maximize2,
   Minus,
@@ -264,7 +264,7 @@ export default function AIHelper({ pageContext, locationLabel, stationData, data
           <header className="ai-helper-header">
             <div className="ai-helper-brand">
               <span className="ai-helper-brand-icon" aria-hidden="true">
-                <Bot size={19} />
+                <Wind size={20} />
               </span>
               <div>
                 <h2 id="ai-helper-title">AirMesh Assistant</h2>
@@ -311,7 +311,7 @@ export default function AIHelper({ pageContext, locationLabel, stationData, data
           {!isMinimized && (
             <>
               <div className="ai-helper-status">
-                <span className="ai-helper-status-dot" />
+                <span className={`ai-helper-status-dot is-${dataStatus || 'unavailable'}`} />
                 <span>{dataStatus === 'available' ? 'Fresh station data available' : dataStatus === 'stale' ? 'Historical station data only' : 'Station data currently unavailable'}</span>
               </div>
               <div className="ai-helper-location" title={stationData?.station || ''}>
