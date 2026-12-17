@@ -375,6 +375,15 @@ export default function AlertsTab({
                 YOUR NOTIFICATION PREFERENCES
               </span>
 
+              <LocationStationPicker
+                stationData={stationData}
+                locationLabel={alertLocationLabel}
+                selectedStationId={selectedStationId}
+                onChooseLocation={onAlertLocationChoose}
+                onChooseStation={onAlertStationChange}
+                busy={stationPickerBusy}
+              />
+
               {renderProfileControls()}
 
               <button
