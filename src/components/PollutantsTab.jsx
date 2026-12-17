@@ -14,7 +14,7 @@ export default function PollutantsTab({
         <span className="eyebrow">SENSOR MEASUREMENTS</span>
         <h1>Explore the readings.</h1>
         <p>
-          Individual measurements reported by the Kadri monitoring station.
+          Individual measurements reported by the selected nearby OpenAQ monitoring station. Historical values are labelled stale.
           Values are displayed in the official units supplied by the source.
         </p>
       </section>
@@ -23,7 +23,7 @@ export default function PollutantsTab({
         <div>
           <span className="eyebrow">AVAILABLE MEASUREMENTS</span>
           <strong>{currentCount}</strong>
-          <small>Current readings</small>
+          <small>Fresh readings</small>
         </div>
 
         <div>
