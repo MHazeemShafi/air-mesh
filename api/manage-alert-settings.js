@@ -32,7 +32,9 @@ async function getPreference(token) {
       enabled,
       pollutants,
       thresholds,
-      frequency
+      frequency,
+      location_id, station_name, station_provider, station_locality,
+      station_latitude, station_longitude, location_label
     `)
     .eq('management_token_hash', tokenHash)
     .gt(
@@ -74,7 +76,10 @@ export default async function handler(req, res) {
         enabled: preference.enabled,
         pollutants: preference.pollutants || [],
         thresholds: preference.thresholds || {},
-        frequency: preference.frequency || 'important'
+        frequency: preference.frequency || 'important',
+        locationId: preference.location_id, stationName: preference.station_name, stationProvider: preference.station_provider, stationLocality: preference.station_locality,
+        stationCoordinates: preference.station_latitude != null && preference.station_longitude != null ? { latitude: preference.station_latitude, longitude: preference.station_longitude } : null,
+        locationLabel: preference.location_label || ''
       });
     }
 
@@ -132,6 +137,10 @@ export default async function handler(req, res) {
         };
       }
 
+      const locationId = Number(body.locationId);
+      const latitude = Number(body.stationCoordinates?.latitude);
+      const longitude = Number(body.stationCoordinates?.longitude);
+      if (!Number.isInteger(locationId) || locationId <= 0 || !Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) return res.status(400).json({ error: 'Choose a valid monitoring station before saving.' });
       // Invalidate management token upon saving (Security Best Practice M5)
       const { error: updateError } = await supabase
         .from('air_alert_preferences')
@@ -140,6 +149,13 @@ export default async function handler(req, res) {
           enabled: body.enabled === true,
           pollutants,
           thresholds,
+          location_id: locationId,
+          station_name: String(body.stationName || 'Monitoring station').slice(0, 180),
+          station_provider: String(body.stationProvider || 'OpenAQ').slice(0, 120),
+          station_locality: String(body.stationLocality || '').slice(0, 180),
+          station_latitude: latitude,
+          station_longitude: longitude,
+          location_label: String(body.locationLabel || '').slice(0, 240),
           frequency: 'important',
           management_token_hash: null,
           management_token_expires_at: null,
