@@ -528,3 +528,37 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Subscriber-specific monitoring station selector */
+.alert-station-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid var(--alert-border, #cbd5df);
+  background: var(--mist, #f3f7fa);
+}
+.alert-station-choice label {
+  color: var(--alert-navy, #142b45);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.alert-station-choice select {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid var(--alert-navy, #142b45);
+  border-radius: 0;
+  background: #fff;
+  color: var(--alert-navy, #142b45);
+  font: inherit;
+}
+.alert-station-choice small {
+  color: var(--alert-muted, #617184);
+  font-size: 11px;
+  line-height: 1.5;
+}
