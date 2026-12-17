@@ -30,7 +30,8 @@ export default function OverviewTab({
   // Exclude PM2.5 from the "other pollutants" list so it's not redundantly shown
   const otherPollutants = POLLUTANTS.filter(p => p.id !== 'pm25');
   const airSummary = getOverallAirSummary(stationData?.readings || []);
-  const pm25Info = getPollutantAirInfo('pm25', pm25);
+  // Historical observations must never receive a current air-quality category.
+  const pm25Info = pm25?.isStale ? null : getPollutantAirInfo('pm25', pm25);
 
   return (
     <div className="page-content" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
