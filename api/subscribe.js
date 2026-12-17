@@ -54,12 +54,12 @@ function cleanPreferences(input = {}) {
     }
   }
 
-  return {
-    profile,
-    enabled: input.enabled === true,
-    pollutants,
-    thresholds
-  };
+  const locationId = Number(input.locationId);
+  const coordinates = input.stationCoordinates || {};
+  const latitude = Number(coordinates.latitude);
+  const longitude = Number(coordinates.longitude);
+  if (!Number.isInteger(locationId) || locationId <= 0 || !Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) throw new Error('Select a valid OpenAQ monitoring station before subscribing.');
+  return { profile, enabled: input.enabled === true, pollutants, thresholds, location_id: locationId, station_name: String(input.stationName || 'Monitoring station').slice(0, 180), station_provider: String(input.stationProvider || 'OpenAQ').slice(0, 120), station_locality: String(input.stationLocality || '').slice(0, 180), station_latitude: latitude, station_longitude: longitude, location_label: String(input.locationLabel || '').slice(0, 240) };
 }
 
 export default async function handler(req, res) {
@@ -172,6 +172,13 @@ export default async function handler(req, res) {
         enabled: preferences.enabled,
         pollutants: preferences.pollutants,
         thresholds: preferences.thresholds,
+        location_id: preferences.location_id,
+        station_name: preferences.station_name,
+        station_provider: preferences.station_provider,
+        station_locality: preferences.station_locality,
+        station_latitude: preferences.station_latitude,
+        station_longitude: preferences.station_longitude,
+        location_label: preferences.location_label,
         frequency: 'important',
         updated_at: new Date().toISOString()
       }, {
