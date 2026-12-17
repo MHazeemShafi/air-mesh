@@ -3,6 +3,7 @@ import {
   Clock, Cloud, Database, HeartPulse, Info, MapPin, Radio, RefreshCw
 } from 'lucide-react';
 import MapView from './MapView';
+import LocationStationPicker from './LocationStationPicker';
 import Accordion from './Accordion';
 import { STATION, POLLUTANTS, WEATHER } from '../constants';
 import { formatTime, getReading, getOverallAirSummary, getPollutantAirInfo } from '../utils/formatters';
@@ -21,7 +22,10 @@ export default function OverviewTab({
   staleCount,
   invalidCount,
   changeTab,
-  renderPollutantGrid
+  renderPollutantGrid,
+  locationLabel,
+  onChooseLocation,
+  onChooseStation
 }) {
   // Exclude PM2.5 from the "other pollutants" list so it's not redundantly shown
   const otherPollutants = POLLUTANTS.filter(p => p.id !== 'pm25');
@@ -30,6 +34,7 @@ export default function OverviewTab({
 
   return (
     <div className="page-content" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
+      <LocationStationPicker stationData={stationData} locationLabel={locationLabel} onChooseLocation={onChooseLocation} onChooseStation={onChooseStation} busy={refreshing} />
       <section className="hero">
         <div className="hero-atmosphere" />
 
@@ -41,7 +46,7 @@ export default function OverviewTab({
 
           <span className="hero-location">
             <MapPin size={14} />
-            {STATION.city}, {STATION.state}
+            {locationLabel || `${STATION.city}, ${STATION.state}`}
           </span>
         </div>
 
@@ -165,7 +170,7 @@ export default function OverviewTab({
           </span>
           <div>
             <small>MONITORING STATIONS</small>
-            <strong>01</strong>
+            <strong>{stationData?.stationsChecked ?? 1}</strong>
           </div>
         </div>
 
@@ -199,7 +204,7 @@ export default function OverviewTab({
           </span>
           <div>
             <small>DATA PROVIDER</small>
-            <strong>CPCB / OpenAQ</strong>
+            <strong>{stationData?.provider || 'OpenAQ'}</strong>
           </div>
         </div>
       </section>
@@ -335,14 +340,14 @@ export default function OverviewTab({
             <p>Explore the reporting station's location.</p>
           </div>
 
-          <span className="small-tag">01 STATION</span>
+          <span className="small-tag">{stationData?.stationsChecked ?? 1} STATIONS CHECKED</span>
         </div>
 
         <div className="map-panel">
           <div className="map-heading">
             <div>
-              <strong>{STATION.name}</strong>
-              <small>{STATION.city}, {STATION.state}</small>
+              <strong>{stationData?.station || STATION.name}</strong>
+              <small>{locationLabel || `${STATION.city}, ${STATION.state}`}</small>
             </div>
 
             <span className="map-status">
@@ -432,7 +437,7 @@ export default function OverviewTab({
       </section>
 
       <footer className="page-footer">
-        <span>AIRMESH / MANGALURU AIR MONITORING</span>
+        <span>AIRMESH / GLOBAL AIR MONITORING</span>
         <span>REAL SENSOR DATA / CPCB VIA OPENAQ</span>
       </footer>
     </div>
