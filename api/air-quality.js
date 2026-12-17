@@ -73,7 +73,14 @@ export default async function handler(req,res) {
       const fallback=await json(`https://api.openaq.org/v3/locations/${DEFAULT.id}`,headers).catch(()=>null);
       if(fallback?.results?.[0]) map.set(DEFAULT.id,fallback.results[0]);
     }
-    const candidates=[...map.values()].sort((a,b)=>(validTime(b.datetimeLast?.utc)??0)-(validTime(a.datetimeLast?.utc)??0)).slice(0,12);
+    if(requestedId && !map.has(requestedId)) {
+      const explicit=await json(`https://api.openaq.org/v3/locations/${requestedId}`,headers).catch(()=>null);
+      if(explicit?.results?.[0]) map.set(requestedId,explicit.results[0]);
+    }
+    const sortedCandidates=[...map.values()].sort((a,b)=>(validTime(b.datetimeLast?.utc)??0)-(validTime(a.datetimeLast?.utc)??0));
+    const candidates=requestedId && map.has(requestedId)
+      ? [map.get(requestedId),...sortedCandidates.filter(x=>x.id!==requestedId).slice(0,11)]
+      : sortedCandidates.slice(0,12);
     const results=await Promise.allSettled(candidates.map(x=>inspect(x,headers,now,origin)));
     const stations=results.filter(x=>x.status==='fulfilled').map(x=>x.value);
     if(!stations.length) return res.status(200).json({station:null,source:'OpenAQ',fetchedAt:new Date(now).toISOString(),dataStatus:'unavailable',freshness:{maximumAgeHours:24,currentReadings:0,staleReadings:0,invalidReadings:0},readings:[],staleReadings:[],invalidReadings:[],stations:[],stationsDiscovered:nearby.results?.length??0});
