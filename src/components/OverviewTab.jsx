@@ -213,7 +213,7 @@ export default function OverviewTab({
       <section className="section-block">
         <div className="section-heading">
           <div>
-            <span className="eyebrow">01 / LIVE MONITORING</span>
+            <span className="eyebrow">01 / STATION MEASUREMENTS</span>
             <h2>What is the air reporting?</h2>
             <p>{stationData?.station || 'Monitoring station not selected'}</p>
           </div>
