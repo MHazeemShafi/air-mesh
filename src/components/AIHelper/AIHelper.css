@@ -700,3 +700,7 @@
 @media (prefers-reduced-motion: reduce) {
   .meshy-mascot, .ai-helper .ai-helper-message.is-assistant .ai-helper-message-content { animation: none !important; }
 }
+
+.ai-helper-error { position: relative; margin-left: 42px; }
+.ai-helper-error-mascot { position: absolute; left: -40px; top: 5px; }
+.ai-helper-error-mascot .meshy-mascot { width: 34px; height: 34px; }
