@@ -450,6 +450,7 @@ export default function App() {
             activeTab={activeTab}
             changeTab={changeTab}
             status={status}
+            locationLabel={locationLabel}
           />
 
           <main className="main-area">
