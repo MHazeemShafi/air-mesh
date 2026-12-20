@@ -130,51 +130,80 @@ const POLLUTANT_GUIDANCE = {
     name: 'PM2.5',
     description: 'fine particulate matter',
     explanation: 'These very small particles can reach deep into the lungs.',
-    sources: 'Combustion, vehicle exhaust, industry, smoke and secondary particles in the air.'
+    sources: 'Combustion, vehicle exhaust, industry, smoke and secondary particles in the air.',
+    healthImpact: 'Fine particles can penetrate deep into the lungs and may aggravate asthma and heart or lung disease.',
+    advice: 'Reduce prolonged outdoor exertion when levels are elevated. If outdoor exposure is unavoidable, a well-fitted N95/FFP2 can reduce particle inhalation. Use a HEPA air cleaner indoors if available.',
+    maskNote: 'Particle respirators help with PM2.5; they do not protect against gases.'
   },
   pm10: {
     name: 'PM10',
     description: 'coarse particulate matter',
     explanation: 'These particles can irritate the eyes, nose and throat.',
-    sources: 'Road and construction dust, soil, industrial activity, pollen and other coarse particles.'
+    sources: 'Road and construction dust, soil, industrial activity, pollen and other coarse particles.',
+    healthImpact: 'Coarse particles can irritate the eyes, nose and throat; smaller particles within this group can also enter the lungs.',
+    advice: 'Limit dusty outdoor activity and avoid areas near construction or heavy traffic. During high particle levels, use a well-fitted N95/FFP2 if you must go outside.',
+    maskNote: 'N95/FFP2 respirators reduce particle exposure, not gaseous pollutants.'
   },
   co: {
     name: 'Carbon monoxide (CO)',
     description: 'carbon monoxide gas',
     explanation: 'Carbon monoxide can reduce the amount of oxygen carried by the blood.',
-    sources: 'Incomplete fuel combustion, vehicle exhaust, generators and other combustion sources.'
+    sources: 'Incomplete fuel combustion, vehicle exhaust, generators and other combustion sources.',
+    healthImpact: 'Carbon monoxide reduces oxygen delivery in the body. Exposure can cause headache, dizziness, nausea, confusion and can be life-threatening.',
+    advice: 'If a CO source is suspected indoors, leave the area immediately and get to fresh air. Do not rely on a mask or air purifier; contact emergency services and seek urgent medical help if symptoms occur.',
+    maskNote: 'Masks, including N95/FFP2, do not protect against carbon monoxide.'
   },
   no2: {
     name: 'Nitrogen dioxide (NO₂)',
     description: 'nitrogen dioxide gas',
     explanation: 'Nitrogen dioxide can irritate the lungs and make breathing harder.',
-    sources: 'Vehicle engines, power generation and other high-temperature fuel combustion.'
+    sources: 'Vehicle engines, power generation and other high-temperature fuel combustion.',
+    healthImpact: 'Nitrogen dioxide irritates airways and can worsen asthma and other respiratory conditions.',
+    advice: 'Reduce time near busy roads, idling vehicles and combustion sources. Avoid strenuous activity near traffic and move to cleaner indoor air if irritation occurs.',
+    maskNote: 'N95/FFP2 masks do not remove nitrogen dioxide gas.'
   },
   so2: {
     name: 'Sulphur dioxide (SO₂)',
     description: 'sulphur dioxide gas',
     explanation: 'Sulphur dioxide can irritate the nose and airways.',
-    sources: 'Burning sulphur-containing fuels and some industrial processes.'
+    sources: 'Burning sulphur-containing fuels and some industrial processes.',
+    healthImpact: 'Sulphur dioxide can cause throat and airway irritation, coughing and breathing difficulty, especially for people with asthma.',
+    advice: 'Move away from suspected industrial or fuel-burning sources, reduce outdoor exertion and follow local health alerts. Seek medical help for significant breathing symptoms.',
+    maskNote: 'N95/FFP2 masks do not remove sulphur dioxide gas.'
   },
   o3: {
     name: 'Ground-level ozone (O₃)',
     description: 'ground-level ozone',
     explanation: 'Ground-level ozone can make breathing uncomfortable.',
-    sources: 'Forms in the atmosphere when nitrogen oxides and volatile organic compounds react in sunlight.'
+    sources: 'Forms in the atmosphere when nitrogen oxides and volatile organic compounds react in sunlight.',
+    healthImpact: 'Ground-level ozone can irritate airways, cause coughing or throat irritation, and worsen asthma, especially during outdoor exertion.',
+    advice: 'Reduce strenuous outdoor activity, particularly in the afternoon when ozone can be higher. Move exercise indoors and follow local air-quality advice.',
+    maskNote: 'N95/FFP2 masks do not remove ozone gas.'
   },
   no: {
     name: 'Nitric oxide (NO)',
     description: 'nitric oxide gas',
     explanation: 'Nitric oxide is a reactive nitrogen oxide associated with combustion and can contribute to the formation of nitrogen dioxide.',
-    sources: 'Vehicle engines, power generation and other combustion processes.'
+    sources: 'Vehicle engines, power generation and other combustion processes.',
+    healthImpact: 'Nitric oxide is a reactive combustion-related gas that can convert to nitrogen dioxide in air; elevated nitrogen oxides can irritate the respiratory system.',
+    advice: 'Reduce exposure near traffic and combustion sources, avoid strenuous activity close to emissions and follow local air-quality alerts.',
+    maskNote: 'N95/FFP2 masks do not remove nitric oxide gas.'
   },
   nox: {
     name: 'Nitrogen oxides (NOₓ)',
     description: 'a group of nitrogen oxide gases',
     explanation: 'Nitrogen oxides contribute to ozone and particle formation and can affect the respiratory system.',
-    sources: 'Vehicle engines, power stations and industrial fuel combustion.'
+    sources: 'Vehicle engines, power stations and industrial fuel combustion.',
+    healthImpact: 'Nitrogen oxides can irritate the airways and contribute to the formation of ground-level ozone and fine particles.',
+    advice: 'Limit time near traffic and industrial combustion sources when levels are elevated. Reduce outdoor exertion and follow local public-health guidance.',
+    maskNote: 'N95/FFP2 masks do not remove nitrogen oxide gases.'
   }
 };
+
+export function getPollutantGuidance(parameter) {
+  const id = String(parameter || '').toLowerCase();
+  return POLLUTANT_GUIDANCE[id] || null;
+}
 
 function categoryFromBands(value, bands) {
   for (const band of bands) if (value <= band.max) return band.category;
