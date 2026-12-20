@@ -94,13 +94,10 @@ export default function StationTab({
         <div className="map-panel">
           <div className="map-heading">
             <div>
-              <strong>{stationData?.station || 'No monitoring station selected'}</strong>
-              <small>{stationData?.locality || 'Selected monitoring location'}</small>
+              <strong>Nearby monitoring stations</strong>
+              <small>{locationLabel || stationData?.locality || 'Selected monitoring area'}</small>
             </div>
-            <span className="map-status">
-              <span className="location-marker-dot" />
-              MONITORING LOCATION
-            </span>
+            <span className="map-status"><span className="location-marker-dot" />LIVE NETWORK</span>
           </div>
 
           <MapView stationData={stationData} onChooseStation={onChooseStation} />
