@@ -405,8 +405,8 @@ export default function OverviewTab({
         <div className="section-heading">
           <div>
             <span className="eyebrow">02 / GEOGRAPHIC CONTEXT</span>
-            <h2>Where is this data coming from?</h2>
-            <p>Explore the reporting station's location.</p>
+            <h2>Pollution levels around this area.</h2>
+            <p>Compare current pollutant readings across nearby monitoring stations.</p>
           </div>
 
           <span className="small-tag">{stationData?.stationsChecked ?? 1} STATIONS CHECKED</span>
