@@ -17,7 +17,7 @@ import {
 import {
   getReading, getAge, getFreshness,
   readJsonResponse, getApiMessage,
-  getPollutantAirInfo, formatTime
+  getPollutantAirInfo, getPollutantGuidance, formatTime
 } from './utils/formatters';
 
 import './alerts.css';
@@ -382,6 +382,7 @@ export default function App() {
         const reading = getReading(readings, item.id);
         const Icon = item.icon;
         const airInfo = reading?.isStale ? null : getPollutantAirInfo(item.id, reading);
+        const pollutantGuidance = getPollutantGuidance(item.id);
 
         if (item.id === 'temperature' || item.id === 'relativehumidity' || item.id === 'wind_speed' || item.id === 'wind_direction') {
           return (
@@ -420,22 +421,24 @@ export default function App() {
             <div className="pollutant-readable-value">
               <strong>{reading ? reading.value : '—'}</strong>
               <span>{reading ? `${reading.unit || ''}${reading.isStale ? ` · STALE (${formatTime(reading.time)})` : ''}` : 'No data'}</span>
-              {airInfo ? <small>{airInfo.categoryInfo.summary}</small> : <small>Reading unavailable — not shown as zero.</small>}
+              {reading?.isStale ? <small>Historical measurement · not used for current severity</small> : airInfo ? <small>{airInfo.categoryInfo.summary}</small> : reading ? <small>Measurement available; health category not assessed.</small> : <small>No recent measurement available.</small>}
             </div>
 
             <details className="pollutant-guidance-details">
-              <summary>{airInfo ? 'Understand this measurement' : 'About this reading'}</summary>
-              {airInfo ? (
-                <div className="pollutant-guidance">
-                  <p><strong>What it means</strong>{airInfo.explanation}</p>
-                  <p><strong>Health impact</strong>{airInfo.categoryInfo.health}</p>
-                  <p><strong>What to do</strong>{airInfo.categoryInfo.precaution}</p>
-                </div>
-              ) : (
-                <div className="pollutant-guidance pollutant-guidance-unavailable">
-                  <p>{reading?.isStale ? 'This is a historical measurement and is not used to assess current air quality.' : reading ? 'A simple category is not available for this unit or pollutant.' : 'There is no sufficiently recent measurement.'}</p>
-                </div>
-              )}
+              <summary>{reading ? 'Understand this measurement' : 'About this pollutant'}</summary>
+              <div className="pollutant-guidance">
+                {reading?.isStale && (
+                  <p><strong>Reading status</strong>This is a historical measurement and is not used to assess current air quality. Check its timestamp before interpreting it.</p>
+                )}
+                {!reading && (
+                  <p><strong>Reading status</strong>No sufficiently recent measurement is available for this pollutant. The information below explains the pollutant, not current exposure at this station.</p>
+                )}
+                <p><strong>What it measures</strong>{pollutantGuidance?.explanation || item.description}</p>
+                <p><strong>Common sources</strong>{pollutantGuidance?.sources || 'Sources vary by location and activity.'}</p>
+                <p><strong>Health impact</strong>{pollutantGuidance?.healthImpact || airInfo?.categoryInfo.health || 'Health effects depend on concentration and exposure duration.'}</p>
+                <p><strong>What to do</strong>{pollutantGuidance?.advice || airInfo?.categoryInfo.precaution || 'Check local public-health guidance and reduce exposure if you notice symptoms.'}</p>
+                <p><strong>Mask note</strong>{pollutantGuidance?.maskNote || 'Choose protection based on the pollutant; particulate respirators do not remove gases.'}</p>
+              </div>
             </details>
           </article>
         );
