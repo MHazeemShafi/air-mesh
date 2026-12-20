@@ -149,17 +149,61 @@ function formatInline(text) {
   });
 }
 
+function parseTableRow(line) {
+  return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(cell => cell.trim());
+}
+
+function isTableDivider(line) {
+  const cells = parseTableRow(line);
+  return cells.length > 1 && cells.every(cell => /^:?-{3,}:?$/.test(cell));
+}
+
 function AssistantMessage({ content }) {
-  const paragraphs = content.split(/\n{2,}/).filter(Boolean);
-  return <div className="ai-helper-formatted">{paragraphs.map((paragraph, index) => {
-    const lines = paragraph.split('\n').filter(Boolean);
-    const isList = lines.every(line => /^\s*(?:[-*]|\d+\.)\s+/.test(line));
-    if (isList) return <ul key={index}>{lines.map((line, lineIndex) => <li key={lineIndex}>{formatInline(line.replace(/^\s*(?:[-*]|\d+\.)\s+/, ''))}</li>)}</ul>;
-    return <p key={index}>{lines.map((line, lineIndex) => {
-      const heading = line.match(/^#{1,3}\s+(.+)/);
-      return <span className={heading ? 'ai-helper-inline-heading' : 'ai-helper-line'} key={lineIndex}>{formatInline(heading ? heading[1] : line)}</span>;
-    })}</p>;
-  })}</div>;
+  const lines = content.split('\n');
+  const blocks = [];
+  let index = 0;
+
+  while (index < lines.length) {
+    const line = lines[index].trim();
+    if (!line) { index += 1; continue; }
+
+    if (line.includes('|') && index + 1 < lines.length && isTableDivider(lines[index + 1])) {
+      const headers = parseTableRow(line);
+      index += 2;
+      const rows = [];
+      while (index < lines.length && lines[index].trim().includes('|') && lines[index].trim()) {
+        rows.push(parseTableRow(lines[index]));
+        index += 1;
+      }
+      blocks.push(
+        <div className="ai-helper-table-wrap" key={blocks.length} role="region" aria-label="Pollutant measurement table" tabIndex={0}>
+          <table className="ai-helper-table">
+            <thead><tr>{headers.map((cell, cellIndex) => <th key={cellIndex}>{formatInline(cell)}</th>)}</tr></thead>
+            <tbody>{rows.map((row, rowIndex) => <tr key={rowIndex}>{headers.map((_, cellIndex) => <td key={cellIndex}>{formatInline(row[cellIndex] || '—')}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      );
+      continue;
+    }
+
+    const paragraphLines = [];
+    while (index < lines.length && lines[index].trim() && !(lines[index].includes('|') && index + 1 < lines.length && isTableDivider(lines[index + 1]))) {
+      paragraphLines.push(lines[index]);
+      index += 1;
+    }
+    const clean = paragraphLines.filter(Boolean);
+    const isList = clean.length > 0 && clean.every(item => /^\s*(?:[-*]|\d+\.)\s+/.test(item));
+    if (isList) {
+      blocks.push(<ul key={blocks.length}>{clean.map((item, itemIndex) => <li key={itemIndex}>{formatInline(item.replace(/^\s*(?:[-*]|\d+\.)\s+/, ''))}</li>)}</ul>);
+    } else {
+      blocks.push(<p key={blocks.length}>{clean.map((item, itemIndex) => {
+        const heading = item.match(/^#{1,3}\s+(.+)/);
+        return <span className={heading ? 'ai-helper-inline-heading' : 'ai-helper-line'} key={itemIndex}>{formatInline(heading ? heading[1] : item)}</span>;
+      })}</p>);
+    }
+  }
+
+  return <div className="ai-helper-formatted">{blocks}</div>;
 }
 
 export default function AIHelper({ pageContext, locationLabel, stationData, dataStatus }) {
