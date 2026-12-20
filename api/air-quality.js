@@ -50,7 +50,7 @@ function score(s) {
 function better(a,b) { const x=score(a), y=score(b); for(let i=0;i<x.length;i++) if(x[i]!==y[i]) return x[i]>y[i]; return false; }
 function summary(s) {
   const all=[...s.readings,...s.staleReadings], p=all.find(r=>r.parameter==='pm25') ?? null;
-  return { locationId:s.location.id, station:s.location.name ?? 'Unnamed station', locality:s.location.locality ?? null, provider:s.location.provider?.name ?? 'Unknown', coordinates:s.location.coordinates ?? null, distanceMeters:s.distanceMeters, dataStatus:statusOf(s), currentReadings:s.readings.length, staleReadings:s.staleReadings.length, latestMeasurement:s.newest ? new Date(s.newest).toISOString() : null, pm25:p };
+  return { locationId:s.location.id, station:s.location.name ?? 'Unnamed station', locality:s.location.locality ?? null, provider:s.location.provider?.name ?? 'Unknown', coordinates:s.location.coordinates ?? null, distanceMeters:s.distanceMeters, dataStatus:statusOf(s), currentReadings:s.readings.length, staleReadings:s.staleReadings.length, latestMeasurement:s.newest ? new Date(s.newest).toISOString() : null, pm25:p, measurements:s.readings.map(r => ({ parameter:r.parameter, value:r.value, unit:r.unit, time:r.time })) };
 }
 
 export default async function handler(req,res) {
