@@ -186,7 +186,7 @@ export default function MapView({ stationData, onChooseStation }) {
       </div>
       <div className="pollution-map-note">
         <MapPin size={13} />
-        {assessedCount} of {stations.length} stations have a current, assessable {pollutant.toUpperCase()} reading. Select a marker to open that station.
+        {assessedCount} of {stations.length} stations have a current, assessable {pollutant.toUpperCase()} reading. Select a marker to open that station. Categories are pollutant-specific guidance, not an official CPCB AQI.
       </div>
     </div>
   );
