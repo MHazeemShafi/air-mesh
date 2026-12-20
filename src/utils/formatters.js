@@ -115,39 +115,64 @@ export const AIR_CATEGORY_INFO = {
     summary: 'The air pollution is at a dangerous level.',
     health: 'The pollution may cause serious health effects even in healthy people.',
     precaution: 'Stay indoors as much as possible and keep windows closed when practical.'
+  },
+  not_assessed: {
+    label: 'Not assessed',
+    slug: 'unavailable',
+    summary: 'Measurement available. A health category is not calculated for this pollutant and unit.',
+    health: 'This reading is a measured concentration, not a standalone diagnosis or complete assessment of health risk.',
+    precaution: 'Use the value and timestamp as reported by the monitoring station. Do not compare it with a category intended for a different unit.'
   }
 };
 
 const POLLUTANT_GUIDANCE = {
   pm25: {
     name: 'PM2.5',
-    description: 'tiny dust and smoke particles',
-    explanation: 'These very small particles can reach deep into the lungs.'
+    description: 'fine particulate matter',
+    explanation: 'These very small particles can reach deep into the lungs.',
+    sources: 'Combustion, vehicle exhaust, industry, smoke and secondary particles in the air.'
   },
   pm10: {
     name: 'PM10',
-    description: 'larger dust and pollen particles',
-    explanation: 'These particles can irritate the eyes, nose and throat.'
+    description: 'coarse particulate matter',
+    explanation: 'These particles can irritate the eyes, nose and throat.',
+    sources: 'Road and construction dust, soil, industrial activity, pollen and other coarse particles.'
   },
   co: {
-    name: 'CO',
-    description: 'carbon monoxide',
-    explanation: 'Carbon monoxide can reduce the amount of oxygen carried by the blood.'
+    name: 'Carbon monoxide (CO)',
+    description: 'carbon monoxide gas',
+    explanation: 'Carbon monoxide can reduce the amount of oxygen carried by the blood.',
+    sources: 'Incomplete fuel combustion, vehicle exhaust, generators and other combustion sources.'
   },
   no2: {
-    name: 'NO2',
-    description: 'nitrogen dioxide',
-    explanation: 'Nitrogen dioxide can irritate the lungs and make breathing harder.'
+    name: 'Nitrogen dioxide (NO₂)',
+    description: 'nitrogen dioxide gas',
+    explanation: 'Nitrogen dioxide can irritate the lungs and make breathing harder.',
+    sources: 'Vehicle engines, power generation and other high-temperature fuel combustion.'
   },
   so2: {
-    name: 'SO2',
-    description: 'sulphur dioxide',
-    explanation: 'Sulphur dioxide can irritate the nose and airways.'
+    name: 'Sulphur dioxide (SO₂)',
+    description: 'sulphur dioxide gas',
+    explanation: 'Sulphur dioxide can irritate the nose and airways.',
+    sources: 'Burning sulphur-containing fuels and some industrial processes.'
   },
   o3: {
-    name: 'Ozone',
+    name: 'Ground-level ozone (O₃)',
     description: 'ground-level ozone',
-    explanation: 'Ground-level ozone can make breathing uncomfortable.'
+    explanation: 'Ground-level ozone can make breathing uncomfortable.',
+    sources: 'Forms in the atmosphere when nitrogen oxides and volatile organic compounds react in sunlight.'
+  },
+  no: {
+    name: 'Nitric oxide (NO)',
+    description: 'nitric oxide gas',
+    explanation: 'Nitric oxide is a reactive nitrogen oxide associated with combustion and can contribute to the formation of nitrogen dioxide.',
+    sources: 'Vehicle engines, power generation and other combustion processes.'
+  },
+  nox: {
+    name: 'Nitrogen oxides (NOₓ)',
+    description: 'a group of nitrogen oxide gases',
+    explanation: 'Nitrogen oxides contribute to ozone and particle formation and can affect the respiratory system.',
+    sources: 'Vehicle engines, power stations and industrial fuel combustion.'
   }
 };
 
@@ -163,7 +188,7 @@ export function getPollutantAirInfo(parameter, reading) {
   if (!guidance) return null;
 
   const value = reading.value;
-  const unit = String(reading.unit || '').toLowerCase().replace(/\s/g, '');
+  const unit = String(reading.unit || '').toLowerCase().replace(/\\s/g, '');
   let category;
 
   if (id === 'pm25') {
@@ -172,26 +197,30 @@ export function getPollutantAirInfo(parameter, reading) {
     category = categoryFromBands(value, [{max:50,category:'good'},{max:100,category:'moderate'},{max:250,category:'poor'},{max:350,category:'unhealthy'},{max:430,category:'very_unhealthy'}]);
   } else if (id === 'co') {
     const ppm = unit.includes('ppm') ? value : unit.includes('ppb') ? value / 1000 : null;
-    if (ppm === null) return null;
-    category = categoryFromBands(ppm, [{max:4.4,category:'good'},{max:9.4,category:'moderate'},{max:12.4,category:'poor'},{max:15.4,category:'unhealthy'},{max:30.4,category:'very_unhealthy'}]);
+    if (ppm !== null) category = categoryFromBands(ppm, [{max:4.4,category:'good'},{max:9.4,category:'moderate'},{max:12.4,category:'poor'},{max:15.4,category:'unhealthy'},{max:30.4,category:'very_unhealthy'}]);
   } else if (id === 'no2') {
-    if (!unit.includes('ppb')) return null;
-    category = categoryFromBands(value, [{max:53,category:'good'},{max:100,category:'moderate'},{max:360,category:'poor'},{max:649,category:'unhealthy'},{max:1249,category:'very_unhealthy'}]);
+    if (unit.includes('ppb')) category = categoryFromBands(value, [{max:53,category:'good'},{max:100,category:'moderate'},{max:360,category:'poor'},{max:649,category:'unhealthy'},{max:1249,category:'very_unhealthy'}]);
   } else if (id === 'so2') {
-    if (!unit.includes('ppb')) return null;
-    category = categoryFromBands(value, [{max:35,category:'good'},{max:75,category:'moderate'},{max:185,category:'poor'},{max:304,category:'unhealthy'},{max:604,category:'very_unhealthy'}]);
+    if (unit.includes('ppb')) category = categoryFromBands(value, [{max:35,category:'good'},{max:75,category:'moderate'},{max:185,category:'poor'},{max:304,category:'unhealthy'},{max:604,category:'very_unhealthy'}]);
   } else if (id === 'o3') {
-    if (!unit.includes('ppb')) return null;
-    category = categoryFromBands(value, [{max:54,category:'good'},{max:70,category:'moderate'},{max:85,category:'poor'},{max:105,category:'unhealthy'},{max:200,category:'very_unhealthy'}]);
+    if (unit.includes('ppb')) category = categoryFromBands(value, [{max:54,category:'good'},{max:70,category:'moderate'},{max:85,category:'poor'},{max:105,category:'unhealthy'},{max:200,category:'very_unhealthy'}]);
   }
 
-  return { id, ...guidance, category, categoryInfo: AIR_CATEGORY_INFO[category], explanation: `This measures ${guidance.description}. ${guidance.explanation}` };
+  const assessed = Boolean(category);
+  const categoryInfo = assessed ? AIR_CATEGORY_INFO[category] : AIR_CATEGORY_INFO.not_assessed;
+  return {
+    id,
+    ...guidance,
+    category: assessed ? category : 'not_assessed',
+    categoryInfo,
+    explanation: `This measures ${guidance.description}. ${guidance.explanation}`
+  };
 }
 
 export function getOverallAirSummary(readings = []) {
   if (!Array.isArray(readings) || readings.length === 0) return null;
   const ranks = { good:0, moderate:1, poor:2, unhealthy:3, very_unhealthy:4, severe:5 };
-  const supported = readings.map(reading => ({ reading, info: getPollutantAirInfo(reading.parameter, reading) })).filter(item => item.info);
+  const supported = readings.map(reading => ({ reading, info: getPollutantAirInfo(reading.parameter, reading) })).filter(item => item.info && item.info.category !== 'not_assessed');
   if (supported.length === 0) return null;
   supported.sort((a, b) => ranks[b.info.category] - ranks[a.info.category]);
   const main = supported[0];
