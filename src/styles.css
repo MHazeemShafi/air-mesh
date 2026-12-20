@@ -1925,3 +1925,240 @@ body {
   .station-select-label, .station-picker-row select { grid-column: 1; grid-row: auto; }
   .location-picker-foot { flex-direction: column; }
 }
+
+
+/* Mobile layout repair: compact header, balanced hero and usable assistant control. */
+@media (max-width: 600px) {
+  .topbar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+    min-height: 64px;
+    padding: 9px 13px;
+  }
+
+  .topbar-left {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 10px;
+  }
+
+  .mobile-menu {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    box-shadow: 2px 2px 0 var(--navy);
+  }
+
+  .breadcrumb {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 11px;
+    letter-spacing: .035em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .breadcrumb b { margin: 0 5px; }
+
+  .topbar-actions {
+    flex: 0 0 auto;
+    gap: 8px;
+    margin-left: 0;
+  }
+
+  .connection-status {
+    width: 12px;
+    height: 12px;
+    min-width: 12px;
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    font-size: 0;
+  }
+
+  .connection-status span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .icon-action {
+    width: 40px;
+    height: 40px;
+    box-shadow: 2px 2px 0 var(--navy);
+  }
+
+  .page-content {
+    padding: 14px 13px calc(94px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .location-picker {
+    margin-bottom: 14px;
+    padding: 14px;
+  }
+
+  .location-picker-heading { margin-bottom: 12px; }
+  .location-picker-heading h2 { font-size: 16px; }
+  .location-picker-heading p { font-size: 12px; }
+
+  .hero {
+    margin-bottom: 18px;
+    box-shadow: 2px 2px 0 var(--navy);
+  }
+
+  .hero-atmosphere {
+    width: 100%;
+    height: 42%;
+    border-left: 0;
+    border-bottom: 1px dashed var(--border-light);
+    opacity: .55;
+  }
+
+  .hero-topline {
+    position: relative;
+    z-index: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 11px 16px;
+  }
+
+  .hero-kicker { font-size: 9px; letter-spacing: .08em; }
+  .hero-location { font-size: 10px; }
+
+  .hero-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-copy {
+    padding: 23px 18px 20px;
+  }
+
+  .hero-overline {
+    margin-bottom: 9px;
+    font-size: 9px;
+    letter-spacing: .08em;
+  }
+
+  .hero-copy h1 {
+    margin-bottom: 11px;
+    font-size: clamp(2rem, 9vw, 2.65rem);
+    line-height: 1.02;
+  }
+
+  .hero-copy p {
+    max-width: 34rem;
+    margin-bottom: 16px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .hero-link {
+    min-height: 44px;
+    padding: 10px 13px;
+    font-size: 11px;
+    box-shadow: 2px 2px 0 var(--navy);
+  }
+
+  .hero-reading {
+    padding: 19px 18px 20px;
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+
+  .reading-heading {
+    font-size: 9px;
+    letter-spacing: .08em;
+  }
+
+  .hero-reading-number {
+    margin: 10px 0 12px;
+    font-size: clamp(3.2rem, 15vw, 4.5rem);
+  }
+
+  .hero-reading-number span { font-size: 1rem; }
+  .hero-reading-status { margin: 8px 0; }
+  .reading-meta { flex-wrap: wrap; gap: 7px; }
+  .reading-meta span:first-child, .freshness-label { font-size: 9px; }
+  .reading-timestamp { font-size: 10px; }
+
+  .hero-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 9px 16px;
+    font-size: 9px;
+  }
+
+  .today-air-summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 14px;
+    padding: 16px;
+    box-shadow: 2px 2px 0 var(--navy);
+  }
+
+  .today-air-heading { grid-column: 1; }
+  .today-air-heading h2 { font-size: 22px; }
+  .today-air-status, .today-air-details, .today-air-action {
+    grid-column: 1;
+    padding-left: 11px;
+  }
+
+  .quick-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin: 16px 0 22px;
+  }
+
+  .quick-stat {
+    min-width: 0;
+    padding: 11px;
+    gap: 8px;
+    box-shadow: 1px 1px 0 var(--navy);
+  }
+
+  .quick-stat small { font-size: 8px; }
+  .quick-stat strong { font-size: 14px; overflow-wrap: anywhere; }
+  .quick-stat .stat-time { font-size: 10px; }
+
+  .section-block { margin-top: 18px; }
+  .section-heading { align-items: flex-start; gap: 10px; }
+  .section-heading h2 { font-size: 21px; }
+  .section-heading p { font-size: 12px; }
+
+  .mobile-bottom-nav {
+    min-height: 66px;
+    padding: 7px 3px calc(7px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-bottom-nav button {
+    min-width: 0;
+    flex: 1 1 0;
+    font-size: 9px;
+  }
+}
+
+/* Keep the mascot visible; only hide the text and status dot in the compact launcher. */
+@media (max-width: 600px) {
+  .ai-helper-pill > span:not(.meshy-mascot) {
+    display: none;
+  }
+
+  .ai-helper-pill > .meshy-mascot {
+    display: inline-grid;
+    width: 34px;
+    height: 34px;
+    margin: 0;
+  }
+
+  .ai-helper {
+    right: 12px;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+}
