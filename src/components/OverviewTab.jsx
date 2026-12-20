@@ -415,36 +415,15 @@ export default function OverviewTab({
         <div className="map-panel">
           <div className="map-heading">
             <div>
-              <strong>{stationData?.station || 'Monitoring station not selected'}</strong>
-              <small>{locationLabel || 'Choose a monitoring area'}</small>
+              <strong>Nearby monitoring stations</strong>
+              <small>{locationLabel || stationData?.locality || 'Selected monitoring area'}</small>
             </div>
-
-            <span className="map-status">
-              <span className="location-marker-dot" />
-              MONITORING LOCATION
-            </span>
+            <span className="map-status"><span className="location-marker-dot" />LIVE NETWORK</span>
           </div>
 
           <MapView stationData={stationData} onChooseStation={onChooseStation} />
 
-          <div className="map-footer">
-            <span>
-              <MapPin size={13} />
-              {stationData?.coordinates?.latitude ?? '—'}, {stationData?.coordinates?.longitude ?? '—'}
-            </span>
-            <span>Map data © OpenStreetMap contributors</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="section-block">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">03 / DATA TRANSPARENCY</span>
-            <h2>Know where the numbers come from.</h2>
-            <p>Measurement age, validation and source information.</p>
-          </div>
-        </div>
+       </div>
 
         <Accordion
           title="Data quality and timestamps"
