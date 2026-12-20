@@ -213,7 +213,7 @@ export function getPollutantAirInfo(parameter, reading) {
     ...guidance,
     category: assessed ? category : 'not_assessed',
     categoryInfo,
-    explanation: `This measures ${guidance.description}. ${guidance.explanation}`
+    explanation: `This measures ${guidance.description}. ${guidance.explanation} Common sources include: ${guidance.sources}`
   };
 }
 
