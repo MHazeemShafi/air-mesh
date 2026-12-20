@@ -86,8 +86,8 @@ export default function StationTab({
         <div className="section-heading">
           <div>
             <span className="eyebrow">LOCATION</span>
-            <h2>{stationData?.station || 'No monitoring station selected'}</h2>
-            <p>Geographic location of the selected reporting monitoring station.</p>
+            <h2>Nearby pollution levels.</h2>
+            <p>Compare current pollutant measurements from nearby reporting stations.</p>
           </div>
         </div>
 
