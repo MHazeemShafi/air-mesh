@@ -704,3 +704,46 @@
 .ai-helper-error { position: relative; margin-left: 42px; }
 .ai-helper-error-mascot { position: absolute; left: -40px; top: 5px; }
 .ai-helper-error-mascot .meshy-mascot { width: 34px; height: 34px; }
+
+
+/* Readable, horizontally scrollable assistant data tables. */
+.ai-helper-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  margin: 9px 0 11px;
+  overflow-x: auto;
+  border: 1px solid #D8E3E9;
+  border-radius: 8px;
+  background: #fff;
+  -webkit-overflow-scrolling: touch;
+}
+.ai-helper-table {
+  width: 100%;
+  min-width: 280px;
+  border-collapse: collapse;
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: left;
+}
+.ai-helper-table th {
+  padding: 9px 8px;
+  background: #EAF3F8;
+  color: #173B55;
+  font-weight: 700;
+  border-bottom: 1px solid #D5E2E9;
+  white-space: nowrap;
+}
+.ai-helper-table td {
+  padding: 8px;
+  color: #344B5A;
+  border-bottom: 1px solid #EDF1F3;
+  vertical-align: top;
+}
+.ai-helper-table tbody tr:last-child td { border-bottom: 0; }
+.ai-helper-table tbody tr:nth-child(even) { background: #F8FAFB; }
+.ai-helper-table th:first-child,
+.ai-helper-table td:first-child { padding-left: 10px; }
+@media (max-width: 600px) {
+  .ai-helper-table { font-size: 10px; }
+  .ai-helper-table th, .ai-helper-table td { padding: 7px 6px; }
+}
