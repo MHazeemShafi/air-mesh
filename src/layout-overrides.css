@@ -687,3 +687,82 @@ select:focus-visible, textarea:focus-visible, summary:focus-visible {
     bottom: calc(78px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+
+
+/* Interactive pollution-level station map */
+.pollution-map-wrap { min-width:0; background:#fff; }
+.pollution-map-toolbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:11px 14px;
+  border-top:1px solid var(--border-subtle);
+  border-bottom:1px solid var(--border-subtle);
+  background:#F8FBFC;
+}
+.pollution-map-toolbar label {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  color:var(--navy);
+  font-size:12px;
+  font-weight:650;
+}
+.pollution-map-toolbar select {
+  min-width:150px;
+  min-height:38px;
+  padding:7px 30px 7px 10px;
+  border:1px solid var(--border);
+  border-radius:7px;
+  background:#fff;
+  color:var(--text-main);
+  font:inherit;
+  font-size:12px;
+}
+.pollution-map-canvas { height:clamp(290px, 38vw, 430px); min-height:270px; }
+.pollution-map-legend {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:9px 14px;
+  padding:12px 14px 8px;
+}
+.pollution-map-legend > span {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  color:var(--text-muted);
+  font-size:10px;
+  white-space:nowrap;
+}
+.pollution-map-legend i {
+  display:inline-block;
+  width:10px;
+  height:10px;
+  flex:0 0 10px;
+  border:1px solid rgba(20,47,68,.16);
+  border-radius:50%;
+}
+.pollution-map-note {
+  display:flex;
+  align-items:flex-start;
+  gap:7px;
+  padding:8px 14px 13px;
+  color:var(--text-muted);
+  font-size:10px;
+  line-height:1.45;
+}
+.pollution-map-note svg { flex:0 0 auto; margin-top:1px; }
+.airmesh-map-popup { min-width:145px; color:#263746; font:12px/1.45 inherit; }
+.airmesh-map-popup strong { display:block; margin-bottom:3px; color:#173C56; font-size:13px; }
+.airmesh-map-popup-value { margin-top:6px; font-weight:700; }
+@media (max-width:600px) {
+  .pollution-map-toolbar { padding:10px 11px; }
+  .pollution-map-toolbar select { min-width:0; max-width:58%; }
+  .pollution-map-canvas { height:300px; min-height:260px; }
+  .pollution-map-legend { gap:8px 10px; padding:10px 11px 6px; }
+  .pollution-map-legend > span { font-size:9px; }
+  .pollution-map-note { padding:8px 11px 12px; font-size:10px; }
+}
