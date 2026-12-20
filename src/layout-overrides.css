@@ -755,7 +755,7 @@ select:focus-visible, textarea:focus-visible, summary:focus-visible {
   line-height:1.45;
 }
 .pollution-map-note svg { flex:0 0 auto; margin-top:1px; }
-.airmesh-map-popup { min-width:145px; color:#263746; font:12px/1.45 inherit; }
+.airmesh-map-popup { min-width:145px; color:#263746; font-family:inherit; font-size:12px; line-height:1.45; }
 .airmesh-map-popup strong { display:block; margin-bottom:3px; color:#173C56; font-size:13px; }
 .airmesh-map-popup-value { margin-top:6px; font-weight:700; }
 @media (max-width:600px) {
