@@ -425,7 +425,7 @@ export default function OverviewTab({
             </span>
           </div>
 
-          <MapView stationData={stationData} />
+          <MapView stationData={stationData} onChooseStation={onChooseStation} />
 
           <div className="map-footer">
             <span>
