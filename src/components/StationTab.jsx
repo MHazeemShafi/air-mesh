@@ -103,7 +103,7 @@ export default function StationTab({
             </span>
           </div>
 
-          <MapView stationData={stationData} />
+          <MapView stationData={stationData} onChooseStation={onChooseStation} />
 
           <div className="map-footer">
             <span>
