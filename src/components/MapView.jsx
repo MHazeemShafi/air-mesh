@@ -143,8 +143,6 @@ export default function MapView({ stationData, onChooseStation }) {
         ctx.fill();
       });
     }
-    const stationsRef = { current: stations };
-    const pollutantRef = { current: pollutant };
     map.on('moveend zoomend', drawHeat);
     observer.observe(container);
     map.whenReady(() => requestAnimationFrame(() => {
