@@ -56,6 +56,10 @@ RULES:
   or replace professional medical advice. Encourage sensitive individuals to
   use appropriate caution.
 - Use markdown formatting when useful.
+- When explaining or comparing multiple live pollutant readings, use a compact Markdown table with columns such as Pollutant, Reading, Unit, Level and What it means. Include only supplied readings and preserve their exact values, units and freshness.
+- Use a table when it makes a multi-pollutant explanation easier to scan; do not force a table for a single pollutant or a simple conversational answer.
+- Keep health actions and mask recommendations in short bullet points or a brief section below the table, not crammed into table cells.
+- Never output a Markdown table without its header separator row (for example: | --- | --- |).
 `;
 
 const MAX_MESSAGES = 12;
