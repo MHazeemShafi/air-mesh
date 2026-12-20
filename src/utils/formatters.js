@@ -79,42 +79,42 @@ export const AIR_CATEGORY_INFO = {
     slug: 'good',
     summary: 'The air is clean enough for normal outdoor activities.',
     health: 'Most people are unlikely to be affected.',
-    precaution: 'It is a good time to walk, exercise or spend time outside.'
+    precaution: 'Enjoy normal outdoor activities. No pollution mask is usually needed. If you notice irritation or breathing discomfort, reduce exertion and move to cleaner indoor air.'
   },
   moderate: {
     label: 'Moderate',
     slug: 'moderate',
     summary: 'The air is acceptable, with a little more pollution than ideal.',
     health: 'People who are unusually sensitive may notice mild symptoms.',
-    precaution: 'Outdoor activities are usually fine; sensitive people should take it easy if symptoms appear.'
+    precaution: 'Most people can continue normal activities. Children, older adults and people with asthma or heart/lung conditions should reduce prolonged or strenuous outdoor exertion if symptoms occur. A well-fitting N95/FFP2 may reduce particle exposure when PM2.5 or PM10 is elevated; it does not filter pollutant gases.'
   },
   poor: {
     label: 'Poor',
     slug: 'poor',
     summary: 'Pollution is increasing and may make the air uncomfortable.',
     health: 'Children, older adults and people with asthma may be affected.',
-    precaution: 'Avoid heavy or prolonged outdoor exercise.'
+    precaution: 'Avoid running and heavy or prolonged outdoor exercise, especially if you are in a sensitive group. If you must spend time outdoors during elevated PM2.5/PM10, use a well-fitting N95/FFP2 respirator. It does not protect against gases such as ozone, NO₂ or CO.'
   },
   unhealthy: {
     label: 'Unhealthy',
     slug: 'unhealthy',
     summary: 'Pollution may affect health, especially for sensitive people.',
     health: 'Breathing difficulties or irritation may affect sensitive people.',
-    precaution: 'Reduce time outside and avoid strenuous outdoor activity.'
+    precaution: 'Keep outdoor time short and avoid strenuous activity; move exercise indoors. If particle pollution (PM2.5/PM10) is high and going outside is unavoidable, wear a well-fitting N95/FFP2 respirator. These masks do not protect against gases, so reduce exposure and follow local health advice for gaseous pollutants.'
   },
   very_unhealthy: {
     label: 'Very Unhealthy',
     slug: 'very-unhealthy',
     summary: 'The air is heavily polluted and could affect more people.',
     health: 'Children, elderly people and anyone with heart or breathing problems should take extra care.',
-    precaution: 'Avoid unnecessary time outdoors and consider a well-fitting protective mask.'
+    precaution: 'Avoid outdoor activity and postpone non-essential trips. Keep windows and doors closed when outdoor air is worse, and use a HEPA air purifier if available. If you must go out during high PM2.5/PM10, wear a well-fitting N95/FFP2 respirator; it will not protect you from pollutant gases.'
   },
   severe: {
     label: 'Severe',
     slug: 'severe',
     summary: 'The air pollution is at a dangerous level.',
     health: 'The pollution may cause serious health effects even in healthy people.',
-    precaution: 'Stay indoors as much as possible and keep windows closed when practical.'
+    precaution: 'Stay indoors in the cleanest available room, keep windows and doors closed while outdoor air is polluted, and use a HEPA air purifier if available. Avoid outdoor exercise and postpone non-essential trips. If going outside is unavoidable during particle pollution, use a well-fitting N95/FFP2 respirator, but remember it does not protect against gases such as CO, ozone or NO₂. Follow local emergency and public-health advice.'
   },
   not_assessed: {
     label: 'Not assessed',
