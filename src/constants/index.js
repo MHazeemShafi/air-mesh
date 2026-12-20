@@ -4,7 +4,8 @@ import {
 } from 'lucide-react';
 
 export const API_URL = '/api/air-quality';
-export const REFRESH_INTERVAL = 5 * 60 * 1000;
+// Refresh live station measurements every two hours while the dashboard is open.
+export const REFRESH_INTERVAL = 2 * 60 * 60 * 1000;
 
 export const STATION = {
   name: 'Kadri, Mangalore - KSPCB',
