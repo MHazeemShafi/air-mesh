@@ -102,13 +102,7 @@ export default function StationTab({
 
           <MapView stationData={stationData} onChooseStation={onChooseStation} />
 
-          <div className="map-footer">
-            <span>
-              <MapPin size={13} />
-              {stationData?.coordinates?.latitude ?? '—'}, {stationData?.coordinates?.longitude ?? '—'}
-            </span>
-            <span>Map data © OpenStreetMap contributors</span>
-          </div>
+
         </div>
       </section>
     </div>
